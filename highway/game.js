@@ -333,7 +333,7 @@ for(const[id,k,val=1]of[['gas','gas'],['brk','brake'],['hb','hand'],['lf','steer
   for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,e=>{if(e.pointerId===who){who=null;if(touch[k]===val)touch[k]=0;b.classList.remove('on')}})}
 { // turn your head: drag anywhere on the picture while sitting inside
   let who=null,x=0,y=0;cv.addEventListener('pointerdown',e=>{if(!inCar()||who!==null)return;who=e.pointerId;x=e.clientX;y=e.clientY;try{cv.setPointerCapture(who)}catch{}CABIN.look.held=true});
-  cv.addEventListener('pointermove',e=>{if(e.pointerId!==who)return;const L=CABIN.look,k=2.6/max(cv.clientWidth,1);L.yaw=clamp(L.yaw-(e.clientX-x)*k,-2.3,1.5);L.pitch=clamp(L.pitch+(e.clientY-y)*k,-.62,.42);x=e.clientX;y=e.clientY});
+  cv.addEventListener('pointermove',e=>{if(e.pointerId!==who)return;const L=CABIN.look,k=2.6/max(cv.clientWidth,1);L.yaw=clamp(L.yaw+(e.clientX-x)*k,-2.3,1.5);L.pitch=clamp(L.pitch-(e.clientY-y)*k,-.62,.42);x=e.clientX;y=e.clientY});
   for(const n of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(n,e=>{if(e.pointerId===who){who=null;CABIN.look.held=false}})
 }
 { // steering: press left or right on the pad, or slide a thumb anywhere on the left side
