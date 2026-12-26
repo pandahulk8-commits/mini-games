@@ -193,7 +193,7 @@ function render(cam,fx){
   if(skid.n){gl.bindBuffer(gl.ARRAY_BUFFER,R.kb);if(skid.dirty){gl.bufferSubData(gl.ARRAY_BUFFER,0,skid.d);skid.dirty=false}use('skid');gl.bindVertexArray(R.kv);gl.drawElements(gl.TRIANGLES,skid.n*6,gl.UNSIGNED_SHORT,0)}
   use('patch');R.patch.range(0,R.patch.n);
   if(fx.cabin&&TM.rain&&inTun<.6){const C=CABIN.cur,w=WIPE(C.m,CABIN.wipe),u=use('glass');gl.depthRange(0,.02);sendFrame(CV,cam.e);gl.uniform4f(u.uPv,w.piv[0][0],w.piv[0][1],w.piv[1][0],w.piv[1][1]);gl.uniform4f(u.uPh,CABIN.wipe%TAU,w.len,1-inTun,1.7/(TM.exp*fx.expo));tex(14,gl.TEXTURE_2D,R.ldr);gl.uniform3fv(u.uBQ,C.basis.Q);gl.uniform3fv(u.uBU,C.basis.U);C.glass.range(0,1);tex(14,gl.TEXTURE_2D,null);sendFrame(v.vp,cam.e);gl.depthRange(.02,1)}
-  if(TM.wet>.6&&!TM.snow)drawStreaks();
+  drawStreaks();
   drawParts(V,fx);
   const n=min(sprites.length,500);
   if(n){const d=new Float32Array(n*8);for(let i=0;i<n;i++)d.set(sprites[i],i*8);gl.bindBuffer(gl.ARRAY_BUFFER,R.sb);gl.bufferSubData(gl.ARRAY_BUFFER,0,d);const u=use('spr'),r=[V[0],V[4],V[8]],w=[V[1],V[5],V[9]];gl.uniform3fv(u.uR,r);gl.uniform3fv(u.uU,w);gl.bindVertexArray(R.sv);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,n)}

@@ -50,9 +50,9 @@ function drawFall(fx){
 }
 // ---------- lamps smeared down the wet road ----------
 function streaks(list){
-  R.streak.clear();if(!(TM.wet>.6)||TM.snow)return;const E=cam.e,put=(p,s,L,c)=>{const dx=E[0]-p[0],dz=E[2]-p[2],l=hypot(dx,dz);if(l<3||l>150||dx*cam.f[0]+dz*cam.f[2]>2)return;const f=fr(s),k=(f.sl*(dx*f.tx+dz*f.tz)+f.b*(dx*f.rx+dz*f.rz))/l,o=1-tunF(s),a=o*smooth(150,90,l)*min(1,(l-2)/8);if(a>.02)R.streak.push([p[0],p[1],p[2],L,c[0]*a,c[1]*a,c[2]*a,k])};
+  R.streak.clear();const wetK=TM.snow||!(TM.wet>.6)?0:smooth(.34,.95,TM.wet);if(!wetK&&tunF(me.s)<.02)return;const E=cam.e,put=(p,s,L,c)=>{const dx=E[0]-p[0],dz=E[2]-p[2],l=hypot(dx,dz);if(l<3||l>150||dx*cam.f[0]+dz*cam.f[2]>2)return;const f=fr(s),k=(f.sl*(dx*f.tx+dz*f.tz)+f.b*(dx*f.rx+dz*f.rz))/l,tg=tunF(s),a=max((1-tg)*wetK,tg*.95)*smooth(150,90,l)*min(1,(l-2)/8);if(a>.02)R.streak.push([p[0],p[1],p[2],L,c[0]*a,c[1]*a,c[2]*a,k])};
   const day=1-smooth(.2,1.1,TM.lamp)*.0,wk=TM.rain?1:.6;
-  for(const P of list){const q=P.q,C=q.car,on=TM.lamp>0,br=P.mine?(me.auto?0:max(me.brake,me.hand*.6)):q.brake||0,at_=(x,z)=>[0,1,2].map(i=>P.p[i]+P.Q[i]*x+P.F[i]*z);
+  for(const P of list){const q=P.q,C=q.car,on=TM.lamp>0||tunF(P.sd)>.4,br=P.mine?(me.auto?0:max(me.brake,me.hand*.6)):q.brake||0,at_=(x,z)=>[0,1,2].map(i=>P.p[i]+P.Q[i]*x+P.F[i]*z);
     for(const k of[-1,1]){const t=(on?.20:0)+br*.95;if(t>0)put(at_(k*C.wid*.34,-C.len/2-.1),P.sd-C.len/2,7+br*7,[2.3*t*wk,.055*t*wk,.030*t*wk]);if(on&&!P.mine)put(at_(k*C.wid*.31,C.len/2+.1),P.sd+C.len/2,12,[.62*wk,.58*wk,.48*wk])}}
   if(TM.lamp>.4){const g=TM.lamp*.34*wk;for(const L of lampSort)if(L[0]<130){const p=L[1],s=L[2];put([p[0],p[1]-L[3],p[2]],s,16,MAP.city?[1.2*g,1.0*g,.74*g]:[1.4*g,.86*g,.36*g])}}
 }

@@ -87,7 +87,7 @@ function sweep(G,s0,s1,step,prof,sc=1,round_=false,lay=0){
   let prev=null;
   for(let i=0;i<=n;i++){
     const s=lerp(s0,s1,i/n),f=fr(s),row=[];if(G.glow)G.lamp=G.glow(s);
-    for(const q of seg)for(const e of[0,1]){const p=e?q.b:q.a,m=e?q.o:q.m,x=f.x+f.rx*p[0],y=f.y+f.b*clamp(p[0],-9,9)+p[1],z=f.z+f.rz*p[0];if(!G.glow)G.lamp=lampAt(x,y,z);row.push(G.v(x,y,z,f.rx*m[0],m[1],f.rz*m[0],s/sc,-(e?q.v1:q.v0)))}
+    for(const q of seg)for(const e of[0,1]){const p=e?q.b:q.a,m=e?q.o:q.m,x=f.x+f.rx*p[0],y=f.y+f.b*clamp(p[0],-9,9)+p[1],z=f.z+f.rz*p[0];if(p[2]!=null)G.A=p[2];if(!G.glow)G.lamp=lampAt(x,y,z);row.push(G.v(x,y,z,f.rx*m[0],m[1],f.rz*m[0],s/sc,-(e?q.v1:q.v0)))}
     if(prev){G.at(lerp(s0,s1,(i-.5)/n),lay);for(let j=0;j<seg.length;j++)G.quad(prev[2*j],prev[2*j+1],row[2*j+1],row[2*j])}
     prev=row;
   }
@@ -130,12 +130,21 @@ function gate(G){
   for(const x of[-6.4,6.4]){G.mat(0,[255,214,140],.5,0,2);G.lathe(F,x,0,[[.02,5.0],[.24,5.1],[.26,5.5],[.02,5.7]],8)}
 }
 function tunnel(G,o={band:M.kashi,face:M.wall,side:M.conc}){
-  const[a,b]=TUN;G.glow=s=>.62+.38*cos(TAU*(s-a)/9);
-  const wall=[[8.35,.1],[8.35,3.2]],arch=[[8.35,3.2],[7.5,5.2],[5.4,6.8],[2.4,7.6],[-2.4,7.6],[-5.4,6.8],[-7.5,5.2],[-8.35,3.2]];
-  G.mat(o.side,[226,222,212],.8,0,4);G.A=.75;sweep(G,a,b,2.25,wall,3);sweep(G,a,b,2.25,[[-8.35,3.2],[-8.35,.1]],3);G.A=.55;sweep(G,a,b,2.25,arch,4,true);
-  G.mat(o.band,o.band===M.kashi?[255,255,255]:[60,120,190],.2,0,4);sweep(G,a,b,2.25,[[8.32,1.1],[8.32,1.9]],.8);sweep(G,a,b,2.25,[[-8.32,1.9],[-8.32,1.1]],.8);
-  G.mat(M.conc,[190,186,178],.85,0,4);G.A=.6;for(const d of[-1,1])sweep(G,a,b,2.25,d<0?[[-8.35,.16],[-6.62,.16],[-6.4,0]]:[[6.4,0],[6.62,.16],[8.35,.16]],2);G.glow=null;G.lamp=0;
-  const n=round((b-a)/9);for(let i=0;i<n;i++){const s=a+i*9,F=at(s);G.at(s,0);for(const x of[-3.9,3.9]){G.mat(0,[60,62,64],.5);G.box(F,x-.24,x+.24,7.05,7.3,-1.4,1.4);G.mat(0,i%4===2?[255,176,92]:[255,240,212],.5,0,3);G.box(F,x-.16,x+.16,6.98,7.06,-1.3,1.3)}}
+  // a dark tunnel drawn by its lights: a long white line down each wall and short ones along the middle of the roof
+  const[a,b]=TUN,P6=6;G.glow=s=>.80+.20*cos(TAU*(s-a)/P6);const Y=4.05,side=k=>{const w=[[8.35,.1,.20],[8.35,1.2,.26],[8.35,2.4,.42],[8.35,3.4,.80],[8.35,Y,1],[8.35,4.7,.72]];return k>0?w:w.map(p=>[-p[0],p[1],p[2]]).reverse()};
+  G.mat(M.conc,[112,120,132],.62,0,4);for(const k of[1,-1])sweep(G,a,b,2.25,side(k),3);
+  G.mat(M.conc,[44,48,54],.8,0,4);sweep(G,a,b,2.25,[[8.35,4.7,.62],[7.9,5.3,.34],[7.1,5.9,.20],[5.4,6.8,.12],[2.4,7.6,.16],[-2.4,7.6,.16],[-5.4,6.8,.12],[-7.1,5.9,.20],[-7.9,5.3,.34],[-8.35,4.7,.62]],4,true);
+  G.mat(M.conc,[104,108,114],.8,0,4);G.A=.5;for(const d of[-1,1])sweep(G,a,b,2.25,d<0?[[-8.35,.16],[-6.62,.16],[-6.4,0]]:[[6.4,0],[6.62,.16],[8.35,.16]],2);
+  // pipes, a cable tray, the steel rail, and dark beams under the roof
+  const tube=(d,y,r,A)=>{const p=[];for(let i=0;i<=6;i++){const t=i/6*TAU;p.push([d-cos(t)*r*sign(d),y+sin(t)*r,A])}sweep(G,a,b,4,d>0?p.reverse():p,1,true)};
+  G.mat(0,[126,134,146],.32,.6,4);for(const k of[-1,1]){tube(k*8.18,3.28,.085,.8);tube(k*8.20,3.02,.055,.7);tube(k*8.18,1.55,.07,.4)}
+  G.mat(0,[150,158,170],.35,.6,4);G.A=.34;const beam=[[7.03,.42],[6.95,.46],[6.95,.53],[7.03,.575],[7.03,.62],[6.95,.665],[6.95,.735],[7.03,.775]];sweep(G,a,b,4,beam,1,true);sweep(G,a,b,4,beam.map(p=>[-p[0],p[1]]).reverse(),1,true);
+  G.mat(0,[20,22,25],.7,.1,4);G.A=.35;for(const k of[-1,1]){const x=k*5.0,q=[[x-.34,7.0],[x-.34,6.25],[x+.34,6.25],[x+.34,7.0]];sweep(G,a,b,4,q,1);sweep(G,a,b,4,q.slice().reverse(),1)}
+  G.glow=null;
+  for(let s=a+1.5,i=0;s<b-1;s+=P6/2,i++){const F=at(s);G.at(s,0);G.lamp=.9;if(i%3===0)for(const k of[-1,1]){G.mat(M.conc,[96,104,116],.7,0,4);G.A=.55;G.box(F,min(k*7.98,k*8.4),max(k*7.98,k*8.4),.1,4.9,-.34,.34,2,false)}}
+  for(let s=a+P6/2;s<b-1;s+=P6){const F=at(s);G.at(s,0);G.lamp=0;for(const k of[-1,1]){G.mat(0,[26,28,32],.5,.3);G.box(F,min(k*7.98,k*8.3),max(k*7.98,k*8.3),Y-.13,Y+.13,-2.72,2.72);G.mat(0,[232,242,255],.5,0,3);G.box(F,min(k*7.90,k*7.99),max(k*7.90,k*7.99),Y-.065,Y+.065,-2.60,2.60)}
+    G.mat(0,[26,28,32],.5,.3);G.box(F,-.17,.17,7.40,7.62,-.95,.95);G.mat(0,[232,242,255],.5,0,3);G.box(F,-.075,.075,7.34,7.41,-.85,.85)}
+  G.lamp=0;G.A=1;
   for(const[s,z]of[[a,-1],[b,1]]){const F=at(s);G.at(s,0);G.mat(o.face,[236,226,206],.9);archWall(G,F,8.35,3.2,4.45,-18,18,13.6,z*.5,2.6);
     G.mat(o.band,[255,255,255],.2);G.box(F,-18,18,12.2,13.2,z>0?.4:-.72,z>0?.72:-.4,1.9);G.mat(M.conc,[220,214,200],.8);G.box(F,-18.3,18.3,13.6,14.2,-.9,.9,3);
     for(let i=0;i<16;i++){const t0=PI*(1-i/16),t1=PI*(1-(i+1)/16),q=(t,m)=>loc(F,8.35*cos(t)*m,3.2+4.45*sin(t)*(m*1.1-.1),z*.62);G.quad(...[[t0,1],[t1,1],[t1,1.11],[t0,1.11]].map(([t,m])=>G.v(...q(t,m),...F.f.map(v=>v*z),i,m)))}
@@ -386,7 +395,7 @@ function buildHills(){
   ground(G,MAP.bankRows||[0,1.5,3.5,6.5,10,14.5,20,27,36,46],cols,(i,e)=>bank(i*st,e),key('b'),MAP.bankTint||(i=>[70,150,0]));
   // rock over the tunnel
   const n=round((TUN[1]-TUN[0]-2)/4),D=[-9.1,-6,-3,0,3,6,9.1];let pr=null;G.C=[60,255,0];G.lamp=0;
-  for(let i=0;i<=n;i++){const s=lerp(TUN[0]+1,TUN[1]-1,i/n),f=fr(s),a=bank(s,0),b=hill(s,0),row=D.map((d,j)=>{const u=j/6,y=lerp(a[1],b[1],u)+sin(u*PI)*(2.4+3*noise(s*.09,d*.2));return G.v(f.x+f.rx*d,y,f.z+f.rz*d,0,1,0,0,0)});if(pr){G.use('h'+floor(s/T.len*CHUNKS));for(let j=0;j<6;j++)G.quad(pr[j],pr[j+1],row[j+1],row[j])}pr=row}
+  for(let i=0;i<=n;i++){const s=lerp(TUN[0]+1,TUN[1]-1,i/n),f=fr(s),a=bank(s,0),b=hill(s,0),row=D.map((d,j)=>{const u=j/6,y=max(f.y+8.3+.5*noise(s*.2,d*.3),lerp(a[1],b[1],u)+sin(u*PI)*(2.4+3*noise(s*.09,d*.2)));return G.v(f.x+f.rx*d,y,f.z+f.rz*d,0,1,0,0,0)});if(pr){G.use('h'+floor(s/T.len*CHUNKS));for(let j=0;j<6;j++)G.quad(pr[j],pr[j+1],row[j+1],row[j])}pr=row}
   return G.build();
 }
 // mountain grid: heights come from a texture painted by the graphics chip
