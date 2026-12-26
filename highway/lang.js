@@ -1,7 +1,7 @@
 'use strict';
 // Every word on screen is written in Roman Urdu; this is the English for each one.
 const EN={
-  'Asaan':'Easy','Normal':'Normal','Mushkil':'Hard','Band':'Off','Kam':'Light','Zyada':'Heavy','Auto':'Auto','Tez':'Fast','Aala':'Best',
+  'Asaan':'Easy','Normal':'Normal','Mushkil':'Hard','Band':'Off','Halka':'Light','Poora':'Full','Kam':'Light','Zyada':'Heavy','Auto':'Auto','Tez':'Fast','Aala':'Best',
   'Subah':'Morning','Dopahar':'Noon','Shaam':'Evening','Raat':'Night','Saaf':'Clear','Badal':'Cloudy','Barish':'Rain','Dhund':'Fog','Barf':'Snow','Khud badle':'Changing',
   'Kaali':'Black','Laal':'Red','Neeli':'Blue','Safaid':'White','Sabz':'Green','Sunehri':'Gold','Narangi':'Orange','Jamni':'Purple','Chandi':'Silver','Firozi':'Turquoise',
   'Mobile kholo':'Open the phone','Mobile':'Phone','Nahi':'No','Chalo':'Go','Restart':'Restart','On':'On','Takkar se nuqsan':'Crash damage','Inaam':'Prize','Gaari phat gayi!':'Your car blew up!','Zor ki takkar thi. Ab kya karna hai?':'That was a hard crash. What now?',

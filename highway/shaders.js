@@ -408,12 +408,13 @@ vec3 around(vec3 r,float lod){
   e+=uLampC.rgb*vS.w*pow(max(r.y,0.),5.)*.8;return e;}
 void main(){
   if(hollow())discard;
-  vec3 N=normalize(vN),V=normalize(uCam.xyz-vW),al=vC.rgb,em=vec3(0.);if(dot(N,V)<0.)N=-N;float ro=vM.y/255.,me=vM.z/255.,ao=vC.a*mix(.18,1.,smoothstep(.06,.52,vL.y)),coat=0.;int f=int(vM.w+.5);
+  vec3 N=normalize(vN),V=normalize(uCam.xyz-vW),al=vC.rgb,em=vec3(0.);if(dot(N,V)<0.)N=-N;float ro=vM.y/255.,me=vM.z/255.,ao=vC.a*mix(.18,1.,smoothstep(.06,.52,vL.y)),coat=0.,ln=0.;int f=int(vM.w+.5);
+  if(f==16){float d=abs(vU.x)*.024,w=max(fwidth(d),1e-5);ln=clamp((.0075+w*.5-d)/w,0.,1.)*min(1.,.016/w+.12)*smoothstep(.024,.014,w);if(ln<.03)discard;f=1;}
   #ifdef WHEEL
   ao=vC.a;
   #endif
   vec3 Nb=N,Nc=N;
-  if(f==1||f==9){al=vK.rgb;coat=1.;me=.35+vK.a*.35;ro=.34;float k=texture(uNoise,vL.xy*7.3+vL.zy*9.1).a;al*=1.+(k-.5)*.5*vK.a;vec4 fk=texture(uNoise,vL.xy*23.+vL.zy*31.);Nb=normalize(N+(fk.rgb-.5)*.30*vK.a);vec3 op=texture(uNoise,vL.xz*2.7+vL.yy*1.9).rgb-.5;Nc=normalize(N+op*.010);}
+  if(f==1||f==9){al=vK.rgb;coat=1.;me=.35+vK.a*.35;ro=.34;float k=texture(uNoise,vL.xy*7.3+vL.zy*9.1).a;al*=1.+(k-.5)*.5*vK.a;vec4 fk=texture(uNoise,vL.xy*23.+vL.zy*31.);Nb=normalize(N+(fk.rgb-.5)*.30*vK.a);vec3 op=texture(uNoise,vL.xz*2.7+vL.yy*1.9).rgb-.5;Nc=normalize(N+op*.010);al*=1.-.93*ln;coat*=1.-.85*ln;}
   else if(f==2){al=vec3(.004,.006,.007);ro=.05;coat=1.25;me=0.;}
   else if(f==3){em=vC.rgb*(vS.y*1.1+vS.x*7.);al=vC.rgb*.35;coat=.8;}
   else if(f==10){em=vC.rgb*(.9+vS.y*2.+vS.x*8.);al=vC.rgb*.3;}
@@ -431,7 +432,7 @@ void main(){
   vec3 c=al*(1.-me)*(env(N,6.5)*uSkyA.rgb*ao*vS.z+uSunC.rgb*nl*sh+uLampC.rgb*vS.w*(.4+.6*max(N.y,0.))+tl+headl(vW,N)*vT.w*0.);
   c+=around(R,1.+ro*6.)*(F0+(max(vec3(1.-ro),F0)-F0)*pow(1.-nv,5.))*ao;c+=min(a2/(q*q)*.5/mix(2.*nl*nv,nl+nv,a),24.)*F0*nl*uSunC.rgb*sh*ao;
   // the clear coat: its own smooth surface, its own mirror picture and its own sharp sun spot; what it reflects never reaches the paint
-  if(coat>0.){float day=smoothstep(.6,3.5,uSunC.g)*vS.z,dg=1.-vB*.8,F=clamp((mix(.060,.098,day)+.93*pow(1.-clamp(dot(Nc,V),.04,1.),4.5))*coat*dg,0.,1.);vec3 rf=around(Rc,.12);rf+=max(rf-vec3(.75),vec3(0.))*.55*day;if(f==1||f==9)rf*=mix(vec3(1.),al/(max(al.r,max(al.g,al.b))+.03),.34*nv+.08);
+  if(coat>0.){float day=smoothstep(.6,3.5,uSunC.g)*vS.z,dg=1.-vB*.8,F=clamp((mix(.075+.055*uSkyB.a,.098,day)+.93*pow(1.-clamp(dot(Nc,V),.04,1.),4.5))*coat*dg,0.,1.);vec3 rf=around(Rc,.12);rf+=max(rf-vec3(.75),vec3(0.))*.55*day;if(f==1||f==9)rf*=mix(vec3(1.),al/(max(al.r,max(al.g,al.b))+.03),.34*nv+.08);
     float g2=.0022*.0022,gq=nc*nc*(g2-1.)+1.,ggx=min(g2/(3.1416*gq*gq),2200.)*.0060;c=c*(1.-F)*(1.-F*.25)+rf*F*mix(.55,1.,ao);c+=uSunC.rgb*sh*(ggx+pow(nc,240.)*.95+pow(nc,42.)*.085)*coat*dg;
     if(f==1){float sp=texture(uNoise,vL.xy*61.+vL.zy*47.).a;c+=uSunC.rgb*sh*vK.a*smoothstep(.80,.97,sp)*pow(max(dot(Nb,H),0.),14.)*.62*dg*(1.-F);c+=(uLampC.rgb*vS.w*1.6+tl)*vK.a*smoothstep(.84,.98,sp)*pow(max(Nb.y,0.),3.)*.25;}}
   float bn=clamp(-vT.w-1.,0.,1.);o=enc(fog(c*mix(1.,.09,bn)+em*(1.-bn),vW));}
@@ -562,14 +563,16 @@ void main(){
   s+=dec(textureLod(uC,vP,0.).rgb)*uG.y;s+=dec(textureLod(uB,vP,0.).rgb)*uK.y;s*=uK.z;
   s*=1.-.36*smoothstep(.40,1.05,length((vP-.5)*vec2(1.05,1.)*1.35));
   vec3 e=log2(1.+max(s,0.)*24.)/log2(1.+24.*14.);vec3 g=texture(uLut,clamp(e,0.,1.)*(31./32.)+.5/32.).rgb;
-  g+=(fract(sin(dot(gl_FragCoord.xy+uK.w,vec2(12.98,78.2)))*43758.5)-.5)*.016;g=mix(g,vec3(1.),uG.x);o=vec4(g,dot(g,vec3(.3,.59,.11)));}`];
+  g+=(fract(sin(dot(gl_FragCoord.xy+uK.w,vec2(12.98,78.2)))*43758.5)-.5)*.009;g=mix(g,vec3(1.),uG.x);o=vec4(g,dot(g,vec3(.3,.59,.11)));}`];
 SH.fxaa=[FULL_VS,`in vec2 vP;uniform sampler2D uA;uniform vec4 uK;out vec4 o; // texel, sharpen
 void main(){
   vec2 t=uK.xy;vec4 m=textureLod(uA,vP,0.);float nw=textureLod(uA,vP+vec2(-t.x,-t.y),0.).a,ne=textureLod(uA,vP+vec2(t.x,-t.y),0.).a,sw=textureLod(uA,vP+vec2(-t.x,t.y),0.).a,se=textureLod(uA,vP+t,0.).a;
   float lo=min(m.a,min(min(nw,ne),min(sw,se))),hi=max(m.a,max(max(nw,ne),max(sw,se)));vec3 c=m.rgb;
   if(hi-lo>max(.035,hi*.11)){vec2 d=vec2(-((nw+ne)-(sw+se)),(nw+sw)-(ne+se));float r=max((nw+ne+sw+se)*.03125,.0078);d=clamp(d/(min(abs(d.x),abs(d.y))+r),-8.,8.)*t;
     vec3 a=.5*(textureLod(uA,vP+d*(1./3.-.5),0.).rgb+textureLod(uA,vP+d*(2./3.-.5),0.).rgb),b=a*.5+.25*(textureLod(uA,vP-d*.5,0.).rgb+textureLod(uA,vP+d*.5,0.).rgb);float l=dot(b,vec3(.3,.59,.11));c=l<lo||l>hi?a:b;}
-  else{vec3 n=textureLod(uA,vP+vec2(0.,t.y),0.).rgb+textureLod(uA,vP-vec2(0.,t.y),0.).rgb+textureLod(uA,vP+vec2(t.x,0.),0.).rgb+textureLod(uA,vP-vec2(t.x,0.),0.).rgb;c=clamp(c+(c*4.-n)*uK.z,0.,1.);}
+  // sharpen by local contrast, so a picture stretched to the phone's screen stays crisp without halos
+  vec3 n1=textureLod(uA,vP+vec2(0.,t.y),0.).rgb,n2=textureLod(uA,vP-vec2(0.,t.y),0.).rgb,n3=textureLod(uA,vP+vec2(t.x,0.),0.).rgb,n4=textureLod(uA,vP-vec2(t.x,0.),0.).rgb,mn=min(c,min(min(n1,n2),min(n3,n4))),mx=max(c,max(max(n1,n2),max(n3,n4))),w=-sqrt(clamp(min(mn,1.-mx)/max(mx,vec3(.004)),0.,1.))*mix(.06,.195,uK.z);
+  c=clamp(((n1+n2+n3+n4)*w+c)/(1.+4.*w),mn*.86,mix(mx,vec3(1.),.10));
   o=vec4(c,1.);}`];
 
 // cherry petals (Japan) or yellow leaves (Pakistan) drifting past

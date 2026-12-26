@@ -21,8 +21,8 @@ class Skin{
   // a piece laid on the skin: f(a,b) gives (u,v); both sides unless it crosses the middle
   patch(G,f,n,m,off,both=true){for(const sd of both?[1,-1]:[1]){const id=[];for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){const[u,v,x]=f(i/n,j/m),p=this.p(u,v),q=this.n(u,v),k=x===-1?-1:1;id.push(G.v(sd*k*(p[0]+q[0]*off),p[1]+q[1]*off,p[2]+q[2]*off,sd*k*q[0],q[1],q[2],i/n,j/m))}
     for(let i=0;i<n;i++)for(let j=0;j<m;j++){const a=i*(m+1)+j;G.quad(id[a],id[a+m+1],id[a+m+2],id[a+1])}}}
-  seam(G,pts,w=.0055,off=.0075){ // thin dark line for door and bonnet gaps
-    for(const sd of[1,-1]){let pr=null;for(let k=0;k<pts.length-1;k++){const N=6;for(let i=k?1:0;i<=N;i++){const u=lerp(pts[k][0],pts[k+1][0],i/N),v=lerp(pts[k][1],pts[k+1][1],i/N),p=this.p(u,v),n=this.n(u,v),u2=u+(pts[k+1][0]-pts[k][0])*.02,v2=v+(pts[k+1][1]-pts[k][1])*.02,t=V3.sub(this.p(clamp(u2,0,this.R-1),clamp(v2,0,this.C-1)),p),b=V3.norm(V3.cross(n,t)),row=[-1,1].map(q=>G.v(sd*(p[0]+n[0]*off+b[0]*w*q),p[1]+n[1]*off+b[1]*w*q,p[2]+n[2]*off+b[2]*w*q,sd*n[0],n[1],n[2]));if(pr)G.quad(pr[0],pr[1],row[1],row[0]);pr=row}}}}
+  seam(G,pts,w=.024,off=.0075){ // door and bonnet gaps: a strip whose middle is the dark line
+    for(const sd of[1,-1]){let pr=null;for(let k=0;k<pts.length-1;k++){const N=6;for(let i=k?1:0;i<=N;i++){const u=lerp(pts[k][0],pts[k+1][0],i/N),v=lerp(pts[k][1],pts[k+1][1],i/N),p=this.p(u,v),n=this.n(u,v),u2=u+(pts[k+1][0]-pts[k][0])*.02,v2=v+(pts[k+1][1]-pts[k][1])*.02,t=V3.sub(this.p(clamp(u2,0,this.R-1),clamp(v2,0,this.C-1)),p),b=V3.norm(V3.cross(n,t)),row=[-1,1].map(q=>G.v(sd*(p[0]+n[0]*off+b[0]*w*q),p[1]+n[1]*off+b[1]*w*q,p[2]+n[2]*off+b[2]*w*q,sd*n[0],n[1],n[2],q,0));if(pr)G.quad(pr[0],pr[1],row[1],row[0]);pr=row}}}}
 }
 const bodyRing=([z,yb,ys,yt,wb,wm,ws])=>[[0,yb,z],[.78*wb,yb,z],[wb,yb+.09,z],[wm,lerp(yb,ys,.55),z],[ws+.006,ys-.075,z],[ws-.07,ys,z],[.58*ws,lerp(ys,yt,.8),z],[0,yt,z]];
 const cabRing=([z,wB,yB,wR,yR,c])=>[[wB,yB-.02,z],[lerp(wB,wR,.45)+.018,lerp(yB,yR,.5),z],[wR,yR-min(.05,(yR-yB)*.3),z],[wR-.09,yR,z],[wR*.5,yR+c*.8,z],[0,yR+c,z]];
@@ -156,7 +156,7 @@ function carMesh(d,lo){
   if(!lo){G.mat(0,INK,.35);for(const w of d.side)c.patch(G,(a,q)=>[lerp(lerp(w[0]-.07,w[1]+.07,a),lerp(w[2]-.07,w[3]+.07,a),q),lerp(.16,2.2,q)],8,6,.0035)}
   G.mat(0,[8,10,11],.05,0,CF.glass);for(const[f,n,m,both]of wins)c.patch(G,f,n,m,lo?.012:.007,both);
   if(!lo){
-    G.mat(0,[10,10,11],.9);
+    G.mat(0,[10,10,11],.9,0,16);
     for(const[z0,z1]of d.doors){const a=b.u(z0),q=b.u(z1);b.seam(G,[[a,4.6],[a,2.3],[q,2.3],[q,4.6]])}
     const f=b.u(d.cab.at(-1)[0]+.02),n=b.R-1.25;if(n>f)b.seam(G,[[f,5.35],[n,5.35],[n,7]]);const t=b.u(d.cab[0][0]-.02);if(t>.8&&!d.traffic)b.seam(G,[[t,5.3],[.55,5.3],[.5,7]]);
     // door handles

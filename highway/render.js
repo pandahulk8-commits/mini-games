@@ -215,7 +215,7 @@ function render(cam,fx){
   gl.uniform4f(u.uK,fx.blur,.17,TM.exp*fx.expo,(R.t*60)%97);tex(6,gl.TEXTURE_2D,R.con);gl.uniform4f(u.uG,fx.flash||0,1,con?1:0,0);gl.uniform2f(u.uAs,asp>1?1.6:1,1);full();
   if(fx.mirror&&!fx.cabin){const w=round(R.w*(asp>1?.24:.42)),h=round(w*.3),x=round(R.w*(asp>1?.545:.5)-w/2),y=R.h-h-round(R.h*(asp>1?.03:.17));gl.viewport(x,y,w,h);tex(14,gl.TEXTURE_2D,R.mir);tex(5,gl.TEXTURE_2D,R.mir);tex(15,gl.TEXTURE_2D,R.mir);gl.uniform4f(u.uK,0,0,TM.exp*fx.expo,1);gl.uniform4f(u.uG,0,0,0,0);full()}
   // 8. smooth jagged edges and send to the screen
-  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);u=use('fxaa');tex(14,gl.TEXTURE_2D,R.ldr);gl.uniform4f(u.uK,1/R.w,1/R.h,cv.width>R.w*1.05?.16:.07,0);full();
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);u=use('fxaa');tex(14,gl.TEXTURE_2D,R.ldr);gl.uniform4f(u.uK,1/R.w,1/R.h,cv.width>R.w*1.05?.85:.35,0);full();
 }
 
 // things that are the same everywhere: materials, vehicles, programs

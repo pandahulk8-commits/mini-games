@@ -102,7 +102,12 @@ const SCREEN={
   khel(b){mini(b)},
   naqsha(b){const w=el('div','mapw'),c=el('canvas');w.append(c);const l=el('div','list');l.append(el('p','',en('Kahan jana hai?','Where to?')));PLACES.slice(0,-1).forEach(([p,n],i)=>l.append(btn(nice(n),'plain',()=>goPlace(i))));l.append(el('p','',en('Doosre mulk','Other countries')));for(const id in MAPS)if(id!==MAP.id)l.append(btn(MAPS[id].name,'plain',()=>{phone_(false);if(mode!=='menu'){trip=null;mode='menu';reset();show()}travel(id)}));b.append(w,l);bigMap(c)},
   mausam(b){const now=el('div','now');now.innerHTML=ICON[wxNow]||'';now.append(el('b','',tx(WEATHER[wxNow].name)+', '+tx(TIMES[opt.time].name)));b.append(now);for(const[set,key,t]of[[WEATHER,'wx','Mausam'],[TIMES,'time','Waqt']]){b.append(el('p','',tx(t)));const g=el('div','chips');for(const k in set){const x=btn(tx(set[k].name),k===opt[key]?'sel':'',()=>{opt[key]=k;save();sky();menuUI();openApp('mausam')});g.append(x)}b.append(g)}},
-  radio(b){b.append(el('p','',en('Gaari mein gaane, sab isi game ke liye banaye gaye.','Music for the drive, all made for this game.')));TUNES.forEach((t,i)=>{const c=el('button','tune'+(RAD.i===i?' sel':''));c.append(el('b','',t.name),el('small','',RAD.i===i?en('Chal raha hai','Playing'):en(t.kind[0],t.kind[1])));c.onclick=()=>{audioOn();radio(RAD.i===i?-1:i);openApp('radio')};b.append(c)});b.append(btn(en('Radio band','Radio off'),'plain',()=>{radio(-1);openApp('radio')}))},
+  radio(b){
+    // your own songs: picked from the phone, kept on the phone, never sent anywhere
+    b.append(el('h4','',en('Apne gaane','Your songs')));const pickr=el('input');pickr.type='file';pickr.accept='audio/*,.mp3,.m4a,.aac,.ogg,.wav,.opus,.flac';pickr.multiple=true;pickr.hidden=true;pickr.onchange=()=>addSongs([...pickr.files]);b.append(pickr);
+    SONG.list.forEach((s,i)=>{const w=el('div','mine'),c=el('button','tune'+(SONG.i===i?' sel':''));c.append(el('b','',s.name),el('small','',SONG.i===i?en('Chal raha hai','Playing'):en('Tumhare phone se','From your phone')));c.onclick=()=>{playSong(SONG.i===i?-1:i);openApp('radio')};const x=el('button','rm','×');x.setAttribute('aria-label',en('Hatao: ','Remove: ')+s.name);x.onclick=()=>{dropSong(i);openApp('radio')};w.append(c,x);b.append(w)});
+    b.append(btn(en('Phone se gaana lagao','Add songs from your phone'),'go',()=>pickr.click()));if(!SONG.list.length)b.append(el('p','',en('Apne phone ka koi bhi gaana chuno. Woh sirf tumhare phone par rehta hai.','Pick any song saved on your phone. It stays on your phone.')));
+    b.append(el('h4','',en('Game ke stations','Game stations')));TUNES.forEach((t,i)=>{const c=el('button','tune'+(RAD.i===i?' sel':''));c.append(el('b','',t.name),el('small','',RAD.i===i?en('Chal raha hai','Playing'):en(t.kind[0],t.kind[1])));c.onclick=()=>{audioOn();playSong(-1);radio(RAD.i===i?-1:i);openApp('radio')};b.append(c)});b.append(btn(en('Radio band','Radio off'),'plain',()=>{radio(-1);playSong(-1);openApp('radio')}))},
   photo(b){b.append(btn(en('Tasveer lo','Take a photo'),'go',snap));if(!PH.shots.length)b.append(el('p','',en('Abhi koi tasveer nahi. Gaari chalate waqt mobile khol kar tasveer lo.','No photos yet. Open the phone while driving to take one.')));const g=el('div','shots');for(const s of PH.shots){const a=el('a');a.href=s;a.download='highway.jpg';const i=new Image;i.src=s;i.alt=en('Game ki tasveer','Game photo');a.append(i);g.append(a)}b.append(g)},
   paisa(b){const c=el('div','bal');c.append(el('small','',en('Tumhare paas','You have')),el('b','cash',rs(opt.money)),el('small','',en(`Jeeti hui races: ${opt.wins}  ·  Sawariyan: ${opt.trips}  ·  Gaariyan: ${10+opt.own.length}/${CARS.length}`,`Races won: ${opt.wins}  ·  Rides: ${opt.trips}  ·  Cars: ${10+opt.own.length}/${CARS.length}`)));b.append(c);if(!opt.log.length)b.append(el('p','',en('Abhi koi hisaab nahi. Pehli race lagao!','Nothing here yet. Run your first race!')));for(const[n,w]of opt.log){const r=el('div','row');const d=el('div');d.append(el('b','',w));r.append(d,el('strong',n<0?'neg':'pos',(n<0?'−':'+')+rs(abs(n))));b.append(r)}}
 };
@@ -142,11 +147,26 @@ const PLAYER={osc(type,f,t,d,v,cut,f2){const o=ac.createOscillator(),g=ac.create
   sitar(n,t,d,v){const a=PLAYER.osc('sawtooth',N_(n)*.985,t,d,v*.6,3600);a.o.frequency.setValueAtTime(N_(n)*.94,t);a.o.frequency.exponentialRampToValueAtTime(N_(n),t+.05);PLAYER.osc('triangle',N_(n)*2.003,t,d*.7,v*.3,5200);PLAYER.osc('sawtooth',N_(n)*3.01,t,d*.35,v*.12,6000)}};
 function radioTick(){if(RAD.i<0||!ac||!snd||!opt.sound||ac.state!=='running')return;const T_=TUNES[RAD.i],st=60/T_.bpm/4;if(RAD.next<ac.currentTime-.3)RAD.next=ac.currentTime+.05;while(RAD.next<ac.currentTime+.25){T_.play(RAD.step,RAD.next,PLAYER);RAD.step=(RAD.step+1)%T_.len;RAD.next+=st}}
 
+// ---------- your own songs ----------
+const SONG={list:[],i:-1,el:null,url:'',db:null,want:false};
+function songDb(){return SONG.db||(SONG.db=new Promise((ok,no)=>{const q=indexedDB.open('highway-songs',1);q.onupgradeneeded=()=>q.result.createObjectStore('songs',{keyPath:'id',autoIncrement:true});q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}))}
+const songDo=(kind,f)=>songDb().then(d=>new Promise((ok,no)=>{const t=d.transaction('songs',kind),r=f(t.objectStore('songs'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)}));
+async function loadSongs(){try{const a=await songDo('readonly',s=>s.getAll());SONG.list=[...a.map(o=>({id:o.id,name:o.name,blob:o.blob})),...SONG.list];if(PH.open&&PH.app==='radio')openApp('radio')}catch{}}
+async function addSongs(files){let bad=0;const first=SONG.list.length;
+  for(const f of files){if(!/^audio\//.test(f.type)&&!/\.(mp3|m4a|aac|ogg|wav|opus|flac)$/i.test(f.name)||f.size>60e6||SONG.list.length>=40){bad++;continue}const s={name:f.name.replace(/\.[a-z0-9]+$/i,'').replace(/_/g,' ').slice(0,80),blob:f};SONG.list.push(s);try{s.id=await songDo('readwrite',o=>o.add({name:s.name,blob:f}))}catch{}}
+  if(bad)toast(en('Yeh file nahi lag saki.','That file could not be added.'));if(SONG.list.length>first)playSong(first);if(PH.open)openApp('radio')}
+function dropSong(i){const s=SONG.list[i];if(!s)return;const on=SONG.i;if(on===i)playSong(-1);SONG.list.splice(i,1);if(on>i)SONG.i--;if(s.id!=null)songDo('readwrite',o=>o.delete(s.id)).catch(()=>{})}
+function playSong(i){
+  if(!SONG.el){if(i<0)return;const a=SONG.el=new Audio();a.volume=.85;a.onended=()=>{playSong((SONG.i+1)%SONG.list.length);if(PH.open&&PH.app==='radio')openApp('radio')};a.onerror=()=>{if(SONG.i<0)return;SONG.i=-1;SONG.want=false;toast(en('Yeh gaana is phone par nahi chalta.','This phone cannot play that song.'));if(PH.open&&PH.app==='radio')openApp('radio')}}
+  SONG.i=i;SONG.want=i>=0;if(i<0){SONG.el.pause();return}audioOn();radio(-1);if(SONG.url)URL.revokeObjectURL(SONG.url);SONG.el.src=SONG.url=URL.createObjectURL(SONG.list[i].blob);if(opt.sound)SONG.el.play().catch(()=>{})}
+// the game's sound button and leaving the page also stop the song
+function songTick(){const a=SONG.el;if(!a||SONG.i<0)return;const on=SONG.want&&opt.sound&&!document.hidden;if(!on&&!a.paused)a.pause();else if(on&&a.paused&&!a.ended&&a.readyState>1)a.play().catch(()=>{})}
+
 // ================= once a frame, and buttons =================
 function lifeStep(dt){stepBits(dt);tripStep(dt);if(bubT>0&&(bubT-=dt)<=0)$('bub').hidden=true}
-function lifeButtons(){
+function lifeButtons(){loadSongs();
 $('phn').onclick=()=>phone_(true);$('phm').onclick=()=>phone_(true);$('phx').onclick=()=>phone_(false);$('phk').onclick=()=>openApp('home');$('ph').addEventListener('pointerdown',e=>{if(e.target===$('ph'))phone_(false)});
 $('py').onclick=()=>{$('ping').hidden=true;if(PH.ping)takeTrip(PH.ping)};$('pno').onclick=()=>{$('ping').hidden=true;offerT=40};
 $('dfix').onclick=()=>{if(me.v>9){toast(en('Pehle gaari dheemi karo.','Slow down first.'));return}mend()};$('dre').onclick=again;$('wre').onclick=again;$('wfix').onclick=mend;$('whome').onclick=()=>{mode='menu';trip=null;reset();show()};
-setInterval(()=>{radioTick();if(PH.open)clockUI()},90);
+setInterval(()=>{radioTick();songTick();if(PH.open)clockUI()},90);
 }
