@@ -325,14 +325,14 @@ function glassMesh(d,m){const G=new Geo(),B=[0,m.yb,m.zb],u=V3.norm([0,m.yt-m.yb
 const PARTS=['room','nose','wheel','hand','arm','needle','knob','charm','watch','wiper','glass'];
 const CABIN={id:null,cur:null,shared:null,look:{yaw:0,pitch:0,ty:0,tp:0,held:false},shift:0,gear:1,sway:0,vs:0,wipe:0,head:[0,0]};
 function makeCabin(id){
-  if(CABIN.id===id&&CABIN.cur)return;const keepL=ledger;if(CABIN.led)for(const[k,o]of CABIN.led)k?gl.deleteBuffer(o):gl.deleteVertexArray(o);
-  CABIN.id=id;ledger=CABIN.led=[];const d=D[id],I=INSIDE[id];I.id=id;const m=measure(d),ks=seed;seed=5;paintCabin(id);seed=ks;
+  if(CABIN.id===id&&CABIN.cur)return;if(D[id].bike){for(const k of['','_f','_r'])needCar(id+k)}const keepL=ledger;if(CABIN.led)for(const[k,o]of CABIN.led)k?gl.deleteBuffer(o):gl.deleteVertexArray(o);
+  CABIN.id=id;ledger=CABIN.led=[];const d=D[id],I=INSIDE[id];I.id=id;{const k=seed;seed=5;paintCabin(id);seed=k}if(d.bike){CABIN.cur=makeSaddle(id);ledger=keepL;evT=0;CABIN.gear=me.gear;CABIN.shift=0;return}const m=measure(d);
   const one=(g,n=2)=>new Copies(g,6,5,n);CABIN.cur={id,I,d,m,room:one(roomMesh(d,m)),nose:one(noseMesh(d,m)),wheel:one(wheelIn(I)),hand:one(handMesh(I)),arm:one(armMesh(I),4),needle:one(needleMesh(),12),knob:one(knobMesh(I)),watch:I.watch||I.band?one(watchMesh(I)):null,charm:I.charm?one(charmMesh(I)):null,wiper:one(wiperMesh()),glass:one(glassMesh(d,m))};
   ledger=keepL;evT=0;CABIN.shift=0;CABIN.gear=me.gear;CABIN.turn=0;CABIN.sx=CABIN.sz=CABIN.sxv=CABIN.szv=0;
 }
 // where the driver's eyes are, and which way they look
 function driverEye(P,fov0){
-  const{m,I}=CABIN.cur,L=CABIN.look,B=carBasis(P),tall=m.eye[1]-m.yb,e=[m.eye[0]+CABIN.head[0],m.eye[1]+I_up(I),m.eye[2]+CABIN.head[1]],yaw=L.yaw+me.st*.10*min(1,me.v/6),pitch=L.pitch-.205,cy=cos(yaw),sy=sin(yaw),cp=cos(pitch),sp=sin(pitch);
+  if(CABIN.cur.bike)return saddleEye(P);const{m,I}=CABIN.cur,L=CABIN.look,B=carBasis(P),tall=m.eye[1]-m.yb,e=[m.eye[0]+CABIN.head[0],m.eye[1]+I_up(I),m.eye[2]+CABIN.head[1]],yaw=L.yaw+me.st*.10*min(1,me.v/6),pitch=L.pitch-.205,cy=cos(yaw),sy=sin(yaw),cp=cos(pitch),sp=sin(pitch);
   const E=[0,1,2].map(i=>B.o[i]+B.Q[i]*e[0]+B.U[i]*e[1]+B.F[i]*e[2]),f=[0,1,2].map(i=>(B.F[i]*cy+B.Q[i]*sy)*cp+B.U[i]*sp),r=[0,1,2].map(i=>B.Q[i]*cy-B.F[i]*sy),r0=V3.norm(V3.cross(f,[0,1,0])),u0=V3.cross(r0,f);
   return{e:E,f:V3.norm(f),roll:atan2(V3.dot(r,u0),V3.dot(r,r0))};
 }
@@ -340,6 +340,7 @@ const I_up=I=>I.wheel.lean>.45?.02:0;
 const carBasis=P=>{const cr=cos(P.roll),sr=sin(P.roll),cp=cos(P.pitch),sp=sin(P.pitch),Q=comb(P.Q,cr,P.U,-sr),U1=comb(P.U,cr,P.Q,sr);return{Q,F:comb(P.F,cp,U1,sp),U:comb(U1,cp,P.F,-sp),o:V3.add(P.p,P.U,P.lift)}};
 // move everything that moves: wheel, hands, arms, needles, gear lever, wipers, the thing on the mirror
 function poseCabin(P,dt){
+  if(CABIN.cur.bike)return poseSaddle(P,dt);
   const C=CABIN.cur,{m,I}=C,B=carBasis(P),lamp=min(1,lampAt(P.p[0],P.p[1]+1,P.p[2])),open=1-tunF(P.sd),tail=[0,0,0,0,mod(me.s-TUN[0],9)/9,0,open,lamp,...P.side,0,0];
   const W=p=>[0,1,2].map(i=>B.o[i]+B.Q[i]*p[0]+B.U[i]*p[1]+B.F[i]*p[2]),V=v=>[0,1,2].map(i=>B.Q[i]*v[0]+B.U[i]*v[1]+B.F[i]*v[2]);
   const put=(c,F,sx=1,sy=1,sz=1,k)=>{c.push([...row(V(F.r).map(v=>v*sx),V(F.u).map(v=>v*sy),V(F.f).map(v=>v*sz),W(F.o)),...(k||[0,0,0,0]),...tail.slice(4)])},id=CO3([0,0,0]),pt=PAINTS[opt.paint];

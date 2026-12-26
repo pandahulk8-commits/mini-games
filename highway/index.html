@@ -113,7 +113,7 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:ro
 .seg.ic{grid-auto-columns:auto}.seg.ic button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:42px;padding:0 9px}.seg.ic svg{width:23px;height:23px;flex:none}#mt .ic button:not([aria-pressed=true]) span{display:none}
 #mb{position:absolute;left:var(--l);right:var(--r);bottom:var(--b);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,.95fr);gap:12px;align-items:end}
 .box{position:relative;border-radius:18px;background:rgba(12,18,21,.68);padding:8px 10px 10px}
-#in{position:absolute;left:0;bottom:calc(100% + 8px);height:42px}
+#in{position:absolute;left:0;bottom:calc(100% + 8px);height:42px}#kinds{position:absolute;right:0;bottom:calc(100% + 8px);border:1.5px solid var(--edge)}#kinds button{height:39px;padding:0 13px}
 .nm{display:flex;align-items:center;gap:6px;text-align:center}.nm div{flex:1}.nm button{width:46px;height:44px;flex:none;border-radius:13px;background:rgba(255,255,255,.15);display:grid;place-items:center}.nm button:active{background:var(--red)}.nm svg{width:24px;height:24px;stroke-width:3}
 .nm h2{font-size:23px;white-space:nowrap}.nm p{margin:0;color:var(--soft);font-size:13px;line-height:1.15;white-space:nowrap}
 .st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px;font-size:13px}.st i{display:block;height:5px;margin-top:3px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}.st b{display:block;height:100%;background:var(--gold);transform-origin:0 0;transition:transform .25s}
@@ -127,12 +127,13 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:ro
 #pk1{position:absolute;left:var(--l);top:var(--t);display:flex;align-items:center;gap:10px}#pk1 .nm{padding:4px;border-radius:18px;background:rgba(12,18,21,.68);min-width:250px}
 #pk2{position:absolute;right:var(--r);top:var(--t)}#pk3{position:absolute;left:0;right:0;top:calc(var(--t) + 62px);margin:0 auto;width:fit-content;font-weight:600;font-size:14px;padding:4px 12px;border-radius:12px;background:rgba(12,18,21,.55);pointer-events:none}
 @media(pointer:coarse){.kb{display:none}}@media(orientation:landscape){.turn{display:none}}
-@media(max-height:330px) and (orientation:landscape){.st{display:none}#maps button{height:97px}.big{min-height:44px;font-size:23px}#mt h1{font-size:34px}.pill,.seg button{height:40px}#in{height:38px}#paints button{height:25px}.seg.ic button{min-width:38px;padding:0 7px}.seg.ic svg{width:21px;height:21px}.seg.ic{font-size:14px}.seg.ic button{font-size:14px}}
+@media(max-height:330px) and (orientation:landscape){.st{display:none}#maps button{height:97px}.big{min-height:44px;font-size:23px}#mt h1{font-size:34px}.pill,.seg button{height:40px}#in{height:38px}#kinds button{height:35px;padding:0 11px}#paints button{height:25px}.seg.ic button{min-width:38px;padding:0 7px}.seg.ic svg{width:21px;height:21px}.seg.ic{font-size:14px}.seg.ic button{font-size:14px}}
+@media(max-width:860px) and (orientation:landscape){#in svg{display:none}}
 @media(max-width:940px) and (orientation:landscape){#fsT,#setT{display:none}.pill{padding:0 10px}#in{padding:0 14px}}
 @media(max-height:330px){#lock{display:none}}
 @media(max-width:940px) and (orientation:landscape){#mt .ic button span{display:none!important}}
 @media(max-width:800px) and (orientation:landscape){#mt{gap:5px}#mt .ic button{min-width:34px;padding:0 5px}#mt .pill{padding:0 9px}.nm h2{font-size:21px}}
-@media(orientation:portrait){#mt{flex-wrap:wrap}#mt h1{font-size:44px}#fsT,#setT{display:none}#mt .seg{order:3;width:100%;display:flex}#mt .seg button{flex:1 1 auto}#hud.cab #dial{display:none}#mt #wx{order:4}#mb{grid-template-columns:minmax(0,1fr);gap:10px}#maps{order:-1}#maps button{height:88px}#in{left:auto;right:0;bottom:calc(100% + 104px)}.opts{grid-template-columns:minmax(0,1fr)}#pk1 .nm{min-width:220px}}
+@media(orientation:portrait){#mt{flex-wrap:wrap}#mt h1{font-size:44px}#fsT,#setT{display:none}#mt .seg{order:3;width:100%;display:flex}#mt .seg button{flex:1 1 auto}#hud.cab #dial{display:none}#mt #wx{order:4}#mb{grid-template-columns:minmax(0,1fr);gap:10px}#maps{order:-1}#maps button{height:88px}#in{left:auto;right:0;bottom:calc(100% + 104px)}#grades{grid-auto-flow:row;grid-template-columns:repeat(4,1fr)}#kinds{right:auto;left:0;bottom:calc(100% + 104px)}.opts{grid-template-columns:minmax(0,1fr)}#pk1 .nm{min-width:220px}}
 .card{position:fixed;left:var(--l);top:50%;translate:0 -50%;width:min(470px,calc(100% - 32px));max-height:calc(100% - 16px);overflow:auto;padding:16px 20px;border-radius:20px;background:rgba(12,18,21,.86);touch-action:pan-y}
 .card h2{font-size:clamp(30px,9.5vh,46px);text-shadow:0 3px 0 rgba(120,12,20,.85)}.card p{margin:4px 0 0;color:var(--soft)}.card .big{margin-top:10px}
 #sets{left:auto;right:var(--r);width:min(620px,calc(100% - 32px));z-index:4;background:rgba(14,20,23,.97)}#sets .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}#sets .hd h2{font-size:28px}#setx{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.15)}#setx svg{width:20px;height:20px;stroke-width:3}
@@ -147,7 +148,7 @@ table{width:100%;margin-top:8px;border-collapse:collapse;font-size:15px;font-var
     <button class="pill" id="setb" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/></svg><span id="setT">Settings</span></button>
     <button class="pill fs" id="fs2" aria-label="Full screen"><svg class="a" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg><svg class="b" viewBox="0 0 24 24"><path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/></svg><span id="fsT">Full screen</span></button></div>
   <div id="mb">
-    <div class="box"><button class="pill" id="in"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.200"/><path d="M3.300 10.500 9.800 11.400M20.700 10.500 14.200 11.400M12 14.200V21"/></svg><span data-t="Andar dekho"></span></button>
+    <div class="box"><button class="pill" id="in"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.200"/><path d="M3.300 10.500 9.800 11.400M20.700 10.500 14.200 11.400M12 14.200V21"/></svg><span data-t="Andar dekho"></span></button><div class="seg" id="kinds" role="group" data-a="Gaari ya bike"><button data-k="car" data-t="Gaari"></button><button data-k="bike" data-t="Bike"></button></div>
       <div class="nm"><button id="prev" data-a="Pichli gaari"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div><h2 id="cname"></h2><p id="ckind"></p></div><button id="nxt" data-a="Agli gaari"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
       <div class="st"><span><span data-t="Speed"></span><i><b id="s1"></b></i></span><span><span data-t="Taqat"></span><i><b id="s2"></b></i></span><span><span data-t="Grip"></span><i><b id="s3"></b></i></span></div><div id="paints" role="group" data-a="Gaari ka rang"></div></div>
     <div id="maps" role="group" data-a="Jagah">
@@ -168,6 +169,7 @@ table{width:100%;margin-top:8px;border-collapse:collapse;font-size:15px;font-var
   <div class="opt"><span data-t="Race kitni mushkil"></span><div class="seg" id="levels" role="group" data-a="Mushkil"></div></div>
   <div class="opt"><span>Traffic</span><div class="seg" id="traffic" role="group" aria-label="Traffic"></div></div>
   <div class="opt"><span>Graphics</span><div class="seg" id="looks" role="group" aria-label="Graphics"></div></div>
+  <div class="opt wide"><span data-t="Rangon ka andaz"></span><div class="seg" id="grades" role="group" data-a="Rangon ka andaz"></div></div>
   <div class="opt"><span>Steering</span><div class="seg" id="steers" role="group" aria-label="Steering"></div></div>
   <div class="opt"><span>Motion blur</span><div class="seg" id="blurs" role="group" aria-label="Motion blur"></div></div>
   <div class="opt"><span data-t="Takkar se nuqsan"></span><div class="seg" id="dmgs" role="group" data-a="Takkar se nuqsan"></div></div>
@@ -214,6 +216,7 @@ table{width:100%;margin-top:8px;border-collapse:collapse;font-size:15px;font-var
 <script src="cars.js"></script>
 <script src="cabin.js"></script>
 <script src="cars2.js"></script>
+<script src="bikes.js"></script>
 <script src="shaders.js"></script>
 <script src="render.js"></script>
 <script src="fx.js"></script>

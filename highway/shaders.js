@@ -399,7 +399,7 @@ bool hollow(){if(vM.w!=1.&&vM.w!=13.&&vM.w!=6.||abs(vL.x)<uIn)return false;retur
 #ifdef DEPTH
 void main(){if(hollow())discard;}
 #else
-`+LIGHT+`in float vB;in vec3 vW,vN;in vec2 vU;in vec4 vC;flat in vec4 vK,vS,vT;uniform sampler2D uArt;uniform vec4 uPlate[12];out vec4 o; // K paint+flake, S brake lights open lamp, T side.xy plate blink
+`+LIGHT+`in float vB;in vec3 vW,vN;in vec2 vU;in vec4 vC;flat in vec4 vK,vS,vT;uniform sampler2D uArt;uniform sampler2DArray uAlb,uNrm;uniform vec4 uPlate[12];out vec4 o; // K paint+flake, S brake lights open lamp, T side.xy plate blink
 vec3 around(vec3 r,float lod){
   vec3 e=env(vec3(r.x,abs(r.y)+.012,r.z),lod);float s=dot(r.xz,vT.xy);
   e=mix(e,uFogA.rgb*.10+vec3(.030,.030,.014)*uSkyA.w,smoothstep(.12,.55,s)*smoothstep(.55,.12,r.y)*.82);e*=vS.z;
@@ -413,11 +413,31 @@ void main(){
   #ifdef WHEEL
   ao=vC.a;
   #endif
+  // surface pictures: every plain part gets a real skin (tread, leather, brushed or cast metal, carbon), each with its own colour, bumps, roughness and small shadows
+  if(f==0||f==14||f==17){
+    vec3 lx=dFdx(vL),ly=dFdy(vL);vec2 q,qx,qy;float L=vM.x,sc=1.,hs=1.;
+    #ifdef WHEEL
+    if(ro>.88){float r=length(vL.yz),i2=1./max(r*r*6.2832,1e-4),tu=atan(vL.z,vL.y)/6.2832,dx=(vL.y*lx.z-vL.z*lx.y)*i2,dy=(vL.y*ly.z-vL.z*ly.y)*i2;L=21.;
+      if(r<.955){float k=2.*sign(vL.x);q=vec2(tu*k,.14*(1.-clamp((r-.68)/.27,0.,1.)));float rx=dot(vL.yz,lx.yz)/r*-.518,ry=dot(vL.yz,ly.yz)/r*-.518;qx=vec2(dx*k,rx);qy=vec2(dy*k,ry);}
+      else{q=vec2(tu*7.,.14+.86*clamp(vL.x+.5,.01,.99));qx=vec2(dx*7.,lx.x*.86);qy=vec2(dy*7.,ly.x*.86);}}
+    else{L=me>.5?23.:22.;q=vL.zy*3.;qx=lx.zy*3.;qy=ly.zy*3.;hs=.5;}
+    #else
+    if(L<.5){if(me>.5)L=ro<.34?23.:24.;else{L=22.;sc=1.6;hs=.40;}}
+    vec3 nl=abs(cross(lx,ly));sc*=L<22.5?8.:L<23.5?2.6:L<24.5?5.:9.;hs*=L<22.5?(sc<9.?.42:1.):L<24.5?.34:.8;
+    if(nl.x>nl.y&&nl.x>nl.z){q=vL.zy;qx=lx.zy;qy=ly.zy;}else if(nl.y>nl.z){q=vL.xz;qx=lx.xz;qy=ly.xz;}else{q=vL.xy;qx=lx.xy;qy=ly.xy;}q*=sc;qx*=sc;qy*=sc;
+    if(f==14)al=vK.rgb;
+    if(f==17){int n=int(vT.z+.5);float m=texture(uAlb,vec3((vec2(float(n&3),float(n>>2))+vec2(vU.x,1.-vU.y))*.25,26.)).a;al=mix(al,vec3(.72,.66,.55),smoothstep(.35,.62,m));}
+    #endif
+    vec4 t=textureGrad(uAlb,vec3(q,L),qx,qy),n=textureGrad(uNrm,vec3(q,L),qx,qy);al*=t.rgb*t.rgb*1.5;ro=clamp(ro+(n.z-.5)*.55,.07,1.);ao*=mix(1.,n.w,.75);
+    vec3 dX=dFdx(vW),dY=dFdy(vW),p1=cross(dY,N),p2=cross(N,dX),Tg=p1*qx.x+p2*qy.x,Bg=p1*qx.y+p2*qy.y;float im=inversesqrt(max(max(dot(Tg,Tg),dot(Bg,Bg)),1e-20));vec2 h=(n.xy*2.-1.)*hs;N=normalize(N+(Tg*h.x+Bg*h.y)*im*.9);
+    if(f!=0){coat=.16;}else if(L>24.5&&L<25.5)coat=.8;
+  }
   vec3 Nb=N,Nc=N;
   if(f==1||f==9){al=vK.rgb;coat=1.;me=.35+vK.a*.35;ro=.34;float k=texture(uNoise,vL.xy*7.3+vL.zy*9.1).a;al*=1.+(k-.5)*.5*vK.a;vec4 fk=texture(uNoise,vL.xy*23.+vL.zy*31.);Nb=normalize(N+(fk.rgb-.5)*.30*vK.a);vec3 op=texture(uNoise,vL.xz*2.7+vL.yy*1.9).rgb-.5;Nc=normalize(N+op*.010);al*=1.-.93*ln;coat*=1.-.85*ln;}
   else if(f==2){al=vec3(.004,.006,.007);ro=.05;coat=1.25;me=0.;}
   else if(f==3){em=vC.rgb*(vS.y*1.1+vS.x*7.);al=vC.rgb*.35;coat=.8;}
   else if(f==10){em=vC.rgb*(.9+vS.y*2.+vS.x*8.);al=vC.rgb*.3;}
+  else if(f==15){em=vC.rgb*(1.1+vS.y*3.);al=vC.rgb*.3;} // neon lines and the hot mouth of a silencer
   else if(f==4){em=vC.rgb*(.10+vS.y*9.);al=vec3(.78);me=.85;ro=.16;coat=.9;}
   else if(f==8){em=vC.rgb*(vT.w>2.5?step(vL.x,0.):vT.w>1.5?step(0.,vL.x):max(vT.w,0.))*6.;al=vC.rgb*.4;coat=.6;}
   else if(f==7){float k=step(.35,fract(uCam.w*.9+vL.x*.7+vL.z*.35+vL.y*.6));em=vC.rgb*(.35+uLampC.a*7.*k);}
@@ -517,7 +537,7 @@ void main(){float id=float(gl_VertexID),t=uT.x,dt=uT.y;vec4 p=aP,v=aV;if(p.w<=0.
   oP=p;oV=v;gl_Position=vec4(0.);gl_PointSize=1.;}`,`out vec4 o;void main(){o=vec4(0.);}`];
 SH.part=[`layout(location=0)in vec4 aP;layout(location=1)in vec4 aV;`+COMMON+`uniform vec3 uVel,uR,uU;out vec2 vQ;out vec4 vC;flat out float vK;
 void main(){float K=floor(aV.w),m=fract(aV.w),a=1.-aP.w;vQ=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;vK=K;if(aP.w<=0.||K<1.){gl_Position=vec4(2.,2.,2.,1.);return;}
-  vec3 w=aP.xyz;float l=distance(w,uCam.xyz);if(K==2.||K==5.||K==7.){vec3 d=(aV.xyz-uVel)*.012;float s=(.007+.012*m)*(K==5.?1.5:1.);vec3 n=normalize(d+1e-4),sd=normalize(cross(n,w-uCam.xyz)+1e-5);w+=d*vQ.y+sd*vQ.x*s+n*vQ.y*s;vC=vec4(uFogA.rgb*1.1+uLampC.rgb*.30+uSunC.rgb*.08+(K==7.?vec3(.9,.5,.6)*.4:vec3(.02)),.75*smoothstep(0.,.2,aP.w));}
+  vec3 w=aP.xyz;float l=distance(w,uCam.xyz);if(K==2.||K==5.||K==7.){vec3 d=(aV.xyz-uVel)*.012;float s=(.007+.012*m)*(K==5.?1.5:1.);vec3 n=normalize(d+1e-4),sd=normalize(cross(n,w-uCam.xyz)+1e-5);w+=d*vQ.y+sd*vQ.x*s+n*vQ.y*s;vC=vec4(uFogA.rgb*1.1+uLampC.rgb*.13+uSunC.rgb*.08+(K==7.?vec3(.9,.5,.6)*.4:vec3(.02)),.60*smoothstep(0.,.2,aP.w)*(K==7.?1.25:smoothstep(1.4,5.,l)));}
   else{float s=K==6.?.5+2.2*a:K==4.?.35+1.7*a:.20+1.05*a;float c=cos(m*6.+a*1.5),r=sin(m*6.+a*1.5);w+=(uR*(vQ.x*c-vQ.y*r)+uU*(vQ.x*r+vQ.y*c))*s;vec3 col=uFogA.rgb*(K==3.?1.35:1.05)+uSunC.rgb*(K==3.?.20:.09)+uLampC.rgb*.20;if(K==4.)col=vec3(.62,.44,.26)*(uSkyA.rgb*.35+uSunC.rgb*.30)+uLampC.rgb*.1;if(K==1.)col+=vec3(1.,.07,.03)*uLampC.a*.30*exp(-a*4.);
     vC=vec4(col,(K==6.?.13*smoothstep(3.5,13.,l):K==3.?.34:K==4.?.26:.13)*smoothstep(0.,.12,a)*aP.w*aP.w*smoothstep(1.6,5.,l));}
   gl_Position=uVP*vec4(w,1.);}`,
@@ -589,7 +609,8 @@ void main(){vec4 q=vec4(aP,1.);vec3 n=aN.xyz;vW=vec3(dot(aX,q),dot(aY,q),dot(aZ,
 '#define CABIN 1\n'+LIGHT+`in vec3 vW,vN,vP,vL;in vec2 vU;in vec4 vC;flat in vec4 vM,vK,vS;uniform vec3 uBQ,uBU,uBF;uniform sampler2D uCab,uMir;
 uniform vec4 uWf,uWs[3],uPl,uWd,uSz,uBk,uGl,uGp;out vec4 o; // window cut-outs, then the planes the sun comes through
 float sm(float a,float b,float x){return smoothstep(a,b,x);}
-float sunIn(vec3 p,vec3 s){float L=0.;
+float sunIn(vec3 p,vec3 s){float L=0.;if(uBk.y<-90.)return 1.; // out in the open on a bike
+
   vec3 B=vec3(0.,uPl.x,uPl.y),n=normalize(vec3(0.,uPl.y-uPl.w,uPl.z-uPl.x));float d=dot(s,n);
   if(d>.02){float t=dot(B-p,n)/d;if(t>0.){vec3 h=p+s*t;float e=.012+.012*t,k=(h.y-uPl.x),H=uPl.z-uPl.x,w=mix(uWd.x,uWd.y,clamp(k/H,0.,1.))-.045;L+=sm(.01,.01+e,k)*(1.-sm(H-.03-e,H-.03,k))*(1.-sm(w-e,w,abs(h.x)));}}
   if(abs(s.x)>.03){float t=(sign(s.x)*uWd.z-p.x)/s.x;if(t>0.){vec3 h=p+s*t;float e=.012+.012*t;float y=sm(uGp.w,uGp.w+e,h.y)*(1.-sm(uWd.w-e,uWd.w,h.y));L+=y*(sm(uSz.x,uSz.x+e,h.z)*(1.-sm(uSz.y-e,uSz.y,h.z))+sm(uSz.z,uSz.z+e,h.z)*(1.-sm(uSz.w-e,uSz.w,h.z)));}}

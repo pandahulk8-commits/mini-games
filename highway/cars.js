@@ -247,7 +247,7 @@ const FLEET={};
 function buildCars(){
   for(const id in D){const d=D[id];if(!d.hubs)d.hubs=[0,1].flatMap(k=>[-1,1].map(m=>[m*(d.x[k]-.0),d.r[k],d.ax[k],d.r[k],d.w[k],k]));if(!d.len){d.len=d.body.at(-1)[0]-d.body[0][0]+.1;d.wid=max(...d.body.map(b=>b[5]))*2}
     d.arch=d.body?[d.ax[0],d.ax[1],d.r[0]-.005,d.r[0]+.055]:[99,99,0,0];d.inner=d.body?min(d.x[0]-d.w[0]/2,d.x[1]-d.w[1]/2)-.07:9}
-  FLEET.wheels=[0,1].map(s=>({hi:new Copies(wheelMesh(s),4,5,72),lo:new Copies(wheelMesh(s,true),4,5,260)}));
+  FLEET.wheels=[0,1,2,3,4,5,6].map(s=>s<2?{hi:new Copies(wheelMesh(s),4,5,72),lo:new Copies(wheelMesh(s,true),4,5,260)}:{hi:new Copies(bikeWheel(s),4,5,30),lo:new Copies(bikeWheel(s,true),4,5,60)});
 }
 function needCar(id){
   if(FLEET[id])return FLEET[id];const d=D[id],kl=ledger,ks=seed;ledger=null;seed=3;const hi=d.mesh?d.mesh(false):carMesh(d,false),lo=d.mesh?d.mesh(true):carMesh(d,true),w=FLEET.wheels;delete FLEET.wheels;

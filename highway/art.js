@@ -29,7 +29,7 @@ function noiseTexture(){
 }
 
 // ---------- PBR materials ----------
-const M={plain:0,rock:1,scree:2,grass:3,wall:4,conc:5,mud:6,wood:7,iron:8,kashi:9,pave:10,brick:11,house:12,roof:13,bark:14,tar:15,tile:16,kawara:17,shoji:18,ashlar:19,plaster:20};
+const M={plain:0,rock:1,scree:2,grass:3,wall:4,conc:5,mud:6,wood:7,iron:8,kashi:9,pave:10,brick:11,house:12,roof:13,bark:14,tar:15,tile:16,kawara:17,shoji:18,ashlar:19,plaster:20,tyre:21,leather:22,brushed:23,cast:24,carbon:25,number:26};
 // each: [paint(ctx) or per-pixel function, bump strength, roughness low, roughness high]
 const pixel=f=>g=>{const im=g.createImageData(S,S),d=im.data;let i=0;for(let y=0;y<S;y++)for(let x=0;x<S;x++){const c=f(x,y);d[i++]=c[0];d[i++]=c[1];d[i++]=c[2];d[i++]=clamp(c[3]*255,1,255)}return new Uint8Array(d.buffer)};
 // canvas picture + stains and grain; brightness becomes height
@@ -98,7 +98,20 @@ const MATS=[
     g.fillStyle='#2a190f';for(let x=0;x<S;x+=16)g.fillRect(x,300,5,170)},.12,.2),1.4,.5,.9],
   // smooth cut stone in even courses, and fine plaster: for the pale cities
   [worn(g=>{wash(g,'#a89f8e');for(let r=0;r<8;r++){const o=r%2?64:0;for(let c=-1;c<4;c++){const x=c*128+o,y=r*64,k=rr(.93,1.03),l=g.createLinearGradient(0,y,0,y+64);l.addColorStop(0,rgb([240,234,222],k));l.addColorStop(1,rgb([226,219,205],k));g.fillStyle=l;g.fillRect(x+2,y+2,124,60);g.fillStyle='rgba(255,255,255,.30)';g.fillRect(x+3,y+3,122,3);g.fillStyle='rgba(90,80,64,.16)';g.fillRect(x+3,y+57,122,4)}}},.10,.20),1.0,.72,.94],
-  [worn(g=>{wash(g,'#ece8df');for(let i=0;i<18;i++){const x=rr(0,S),l=g.createLinearGradient(0,0,0,rr(80,300));l.addColorStop(0,'rgba(120,108,88,.13)');l.addColorStop(1,'rgba(120,108,88,0)');g.fillStyle=l;g.fillRect(x,0,rr(8,40),300)}},.10,.16),.5,.78,.95]
+  [worn(g=>{wash(g,'#ece8df');for(let i=0;i<18;i++){const x=rr(0,S),l=g.createLinearGradient(0,0,0,rr(80,300));l.addColorStop(0,'rgba(120,108,88,.13)');l.addColorStop(1,'rgba(120,108,88,0)');g.fillStyle=l;g.fillRect(x,0,rr(8,40),300)}},.10,.16),.5,.78,.95],
+  // tyre: the lower strip is the side wall with raised letters, the rest is the tread
+  [worn(g=>{wash(g,'#b4b4b4');g.fillStyle='#8c8c8c';g.fillRect(0,0,S,72);for(const y of[4,12,60,67]){g.fillStyle='#c8c8c8';g.fillRect(0,y,S,3)}for(let x=0;x<S;x+=8){g.fillStyle='#6c6c6c';g.fillRect(x,52,3,7)}g.fillStyle='#fff';g.font=`700 34px ${LATIN}`;g.textBaseline='middle';g.textAlign='center';g.fillText('HIGHWAY  SPORT',256,33,420);
+    g.strokeStyle='#1c1c1c';g.lineCap='round';for(let k=-1;k<5;k++)for(const m of[-1,1]){const X=k*128+(m>0?64:0);g.lineWidth=15;g.beginPath();g.moveTo(X+10,292+m*26);g.quadraticCurveTo(X+40,292+m*110,X+122,292+m*176);g.stroke();g.lineWidth=9;g.beginPath();g.moveTo(X+88,292+m*62);g.quadraticCurveTo(X+100,292+m*110,X+140,292+m*140);g.stroke()}g.fillStyle='#2a2a2a';for(const y of[284,120,456])g.fillRect(0,y,S,y===284?10:7)},.10,.12),2.2,.72,.98],
+  // leather: small pebbles and longer folds
+  [pixel((x,y)=>{const a=at2(veins,x*5,y*5),b=at2(veins,x+at2(soft,x,y)*60,y*2),g_=at2(grain,x*2,y*2),h=.72-.42*smooth(.62,.95,a)-.30*smooth(.80,.97,b)+.10*g_,k=214+34*h-26*smooth(.84,.97,b);return[k,k,k,h]}),1.5,.42,.78],
+  // brushed metal: long fine lines
+  [pixel((x,y)=>{const a=at2(grain,(x>>4)*3+y*7,y*2),b=at2(soft,x>>1,y*6),h=.5+.30*(a-.5)+.35*(b-.5),k=196+52*h;return[k,k,k,h]}),.7,.16,.42],
+  // cast aluminium: the rough skin sand leaves behind
+  [pixel((x,y)=>{const a=at2(grain,x,y),b=at2(soft,x*3,y*3),h=.35+.45*a+.25*b,k=188+58*h-24*at2(soft,x,y);return[k,k,k,h]}),1.3,.34,.62],
+  // carbon fibre: two over, two under
+  [pixel((x,y)=>{const i=x>>5,j=y>>5,o=((i+j)&3)<2,u=(x&31)/31,v=(y&31)/31,t=o?v:u,l=o?((x>>5)+(j&1)*2&3,u):v,h=.35+.55*sin(t*PI)*(.75+.25*sin(l*PI)),k=(o?238:118)*(.80+.20*sin(t*PI))*(.94+.12*at2(grain,o?x>>2:x*3,o?y*3:y>>2));return[k,k,k,h]}),.9,.22,.40],
+  // racing numbers, sixteen on a sheet
+  [g=>{g.clearRect(0,0,S,S);wash(g,'#000');g.fillStyle='#fff';g.font=`italic 700 118px ${LATIN}`;g.textAlign='center';g.textBaseline='middle';['11','5','88','3','63','19','72','8','34','99','51','27','44','10','66','21'].forEach((n,i)=>g.fillText(n,(i%4+.47)*128,((i>>2)+.54)*128,112));const d=g.getImageData(0,0,S,S).data;for(let i=0;i<d.length;i+=4)d[i+3]=max(1,d[i]);return new Uint8Array(d.buffer)},.3,.5,.5]
 ];
 function materialArray(){
   const L=MATS.length,mk=u=>{const t=gl.createTexture();tex(u,gl.TEXTURE_2D_ARRAY,t);gl.texStorage3D(gl.TEXTURE_2D_ARRAY,10,gl.RGBA8,S,S,L);return t};
