@@ -17,7 +17,7 @@ const netSig=(type,dst,payload)=>{if(NET.ws?.readyState===1)NET.ws.send(JSON.str
 setInterval(()=>{if(NET.ws?.readyState===1)NET.ws.send('{"type":"HEARTBEAT"}')},5000);
 addEventListener('visibilitychange',()=>{if(!document.hidden)netAgain()});
 function netLink(id,k){const pc=new RTCPeerConnection({iceServers:NETCFG.ice,...(NETCFG.relay?{iceTransportPolicy:'relay'}:{})}),L={id,k,pc,a:null,b:null,up:false,cand:[],seen:performance.now(),born:performance.now()};
-  pc.onicecandidate=e=>{if(e.candidate)netSig('CANDIDATE',id,{candidate:e.candidate.toJSON(),type:'data',connectionId:'dc_'+k})};pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed'||pc.connectionState==='closed')netDrop(L)};return L}
+  pc.onicecandidate=e=>{if(e.candidate?.candidate)netSig('CANDIDATE',id,{candidate:e.candidate.toJSON(),type:'data',connectionId:'dc_'+k})};pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed'||pc.connectionState==='closed')netDrop(L)};return L}
 function netChan(L,c){c.binaryType='arraybuffer';if(c.label==='b'){L.b=c;c.onmessage=e=>{L.seen=performance.now();if(e.data instanceof ArrayBuffer&&e.data.byteLength<400&&e.data.byteLength%4===0)NET.bin?.(L,new Float32Array(e.data))};return}
   L.a=c;const open=()=>{if(L.up)return;L.up=true;L.seen=performance.now();NET.up?.(L)};c.onopen=open;if(c.readyState==='open')open();c.onclose=()=>netDrop(L);
   c.onmessage=e=>{L.seen=performance.now();if(typeof e.data!=='string'||e.data.length>6000)return;let m;try{m=JSON.parse(e.data)}catch{return}if(m&&typeof m==='object')NET.msg?.(L,m)}}
