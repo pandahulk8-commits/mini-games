@@ -5,7 +5,7 @@ const LAPS=2,GRID=12;
 const TPAINT={peeli:[.72,.38,.008],taxi:[.02,.13,.07],kei:[.62,.63,.62],deko0:[.42,.012,.016],deko1:[.014,.05,.30],bus:[.60,.62,.58],rick:[.02,.22,.10],van:[.62,.62,.58],truck0:[.36,.012,.02],truck1:[.010,.075,.29],truck2:[.008,.19,.065]};
 const PAINTS=[['Kaali',[.010,.012,.016],'#1d2126',.9],['Laal',[.46,.012,.010],'#d0261d',.5],['Neeli',[.010,.085,.40],'#1c62cf',.8],['Safaid',[.66,.66,.63],'#efede6',.1],['Sabz',[.006,.15,.055],'#0f7a3f',.7],['Sunehri',[.62,.33,.03],'#e0a019',.9],['Narangi',[.72,.17,.008],'#ef6a12',.4],['Jamni',[.14,.03,.30],'#6a35b4',.8],['Chandi',[.40,.42,.44],'#a9b0b6',1],['Firozi',[.01,.33,.34],'#14a3a4',.6]];
 const CARS=['markhor','shaheen','kaze','hachi','toofan','chiriya','sher','dala','nawab','bijli','bhanwra','titli','peeli','pari','dilbar','raja','pathan','haathi','naag','aandhi','cheeta','sultan','baaz','shola','badshah'];
-for(const id of CARS)D[id].price=0; // every car is free; only ten of the bikes are bought with prize money
+for(const id of[...CARS,...BIKES])D[id].price=0; // every car and every bike is free
 const LEVELS={asaan:{name:'Asaan',skill:.69,help:.62,wait:.24},normal:{name:'Normal',skill:.81,help:.40,wait:.13},mushkil:{name:'Mushkil',skill:.91,help:.2,wait:.05}};
 const TRAFFIC={band:{name:'Band',n:0},kam:{name:'Kam',n:7},zyada:{name:'Zyada',n:14}};
 const LOOKS={auto:{name:'Auto'},tez:{name:'Tez'},aala:{name:'Aala'}},LANGS={ur:{name:'Roman Urdu'},en:{name:'English'}},STEERS={pad:{name:'Pahiya'},teer:{name:'Teer'}},BOXES={auto:{name:'Auto'},khud:{name:'Khud'}},DMGS={on:{name:'On'},band:{name:'Band'}},BLURS={band:{name:'Band',k:0},halka:{name:'Halka',k:.35},zyada:{name:'Poora',k:1}};
@@ -387,7 +387,7 @@ function look(v){peek=v;CABIN.look.yaw=CABIN.look.pitch=0;show()}
 $('in').onclick=()=>look(true);$('pk2').onclick=()=>look(false);for(const b of document.querySelectorAll('#kinds button'))b.onclick=()=>kindTo(b.dataset.k==='bike');
 function choice(id,set,key,then){$(id).replaceChildren(...Object.entries(set).map(([k,v])=>{const b=document.createElement('button');if($(id).classList.contains('ic')){b.innerHTML=ICON[k];const s=document.createElement('span');s.textContent=tx(v.name);b.append(s);b.setAttribute('aria-label',tx(v.name));b.title=tx(v.name)}else b.textContent=tx(v.name);b.setAttribute('aria-pressed',k===opt[key]);b.onclick=()=>{if(opt[key]===k)return;opt[key]=k;save();menuUI();then&&then()};return b}))}
 function menuUI(){
-  const C=D[opt.car];$('cname').textContent=C.name;$('ckind').textContent=tx(C.kind)+' · '+(shelf().indexOf(opt.car)+1)+"/"+shelf().length+(D[opt.car].kg?' · '+D[opt.car].kg+' kg':'');saveUI();kindUI();$('pname').textContent=C.name;$('pkind').textContent=$('ckind').textContent;
+  const C=D[opt.car];$('cname').textContent=C.name;fitKind.k='';$('ckind').textContent=tx(C.kind)+' · '+(shelf().indexOf(opt.car)+1)+"/"+shelf().length+(D[opt.car].kg?' · '+D[opt.car].kg+' kg':'');fitKind();saveUI();kindUI();$('pname').textContent=C.name;$('pkind').textContent=$('ckind').textContent;
   for(const[i,v]of[['s1',(C.top-50)/30],['s2',(C.acc-8.4)/4],['s3',(C.grip-12.6)/4]])$(i).style.transform=`scaleX(${clamp(v,.08,1)})`;
   $('paints').replaceChildren(...PAINTS.map((p,i)=>{const b=document.createElement('button');b.style.setProperty('--c',p[2]);b.setAttribute('aria-label',tx(p[0]));b.setAttribute('aria-pressed',i===opt.paint);b.onclick=()=>{opt.paint=i;save();reset();menuUI()};return b}));
   const T2=()=>{sky();if(mode==='menu')reset()};choice('times',TIMES,'time',T2);choice('times2',TIMES,'time',T2);const W2=()=>{T2();if(opt.wx==='badalta')toast('Mausam har tunnel ke baad badlega')};choice('wx',WEATHER,'wx',W2);choice('wx2',WEATHER,'wx',W2);for(const b of document.querySelectorAll('#maps button')){const on=b.dataset.m===opt.map;b.setAttribute('aria-pressed',on);if(on&&b.parentElement.dataset.at!==opt.map){b.parentElement.dataset.at=opt.map;const p=b.parentElement;p.scrollLeft=b.offsetLeft-(p.clientWidth-b.clientWidth)/2}}
@@ -423,7 +423,14 @@ let booted=false;
 async function travel(id){if(id===opt.map||mode!=='menu')return;save();opt.map=id;opt.time=opt.times[id];opt.wx=opt.wxs[id];save();try{await load(id)}catch(e){fail(e)}}
 const fail=e=>{$('loading').hidden=false;$('note').textContent=tx('Game load nahi hui: ')+String(e.message||e).slice(0,200);console.error(e)};
 for(const b of document.querySelectorAll('#maps button'))b.onclick=()=>travel(b.dataset.m);
+// an old copy kept by the browser would hide the newest changes: look once at the start, and again when you come back
+const VER=+(document.querySelector('meta[name=v]')?.content||0);
+// a long line under the name must not run beneath the arrows
+function fitKind(){const p=$('ckind'),k=p.textContent+innerWidth;if(fitKind.k===k||!p.offsetParent)return;fitKind.k=k;p.style.fontSize='';const r=document.createRange();r.selectNodeContents(p);const w=r.getBoundingClientRect().width,m=$('nxt').getBoundingClientRect().left-$('prev').getBoundingClientRect().right-6;if(w>m&&m>40)p.style.fontSize=Math.max(9.5,parseFloat(getComputedStyle(p).fontSize)*m/w)+'px'}
+async function newer(){if(!VER)return false;try{const c=new AbortController(),t=setTimeout(()=>c.abort(),2500),r=await fetch('version.txt?'+Date.now(),{cache:'no-store',signal:c.signal});clearTimeout(t);const v=r.ok?+(await r.text()).trim():0;if(!(v>VER)||sessionStorage.getItem('hwv')===String(v))return false;sessionStorage.setItem('hwv',v);location.replace(location.pathname+'?u='+v+location.hash);return true}catch{return false}}
+const idleNow=()=>booted&&mode==='menu'&&!MP.on&&!MP.ui&&!PH.open;addEventListener('visibilitychange',()=>{if(!document.hidden&&idleNow())newer()});setInterval(()=>{if(!document.hidden&&idleNow())newer()},240000);
 async function boot(){
+  if(await newer())return;
   if(!gl){$('note').textContent=tx('Is phone ya browser par WebGL2 nahi chalta, is liye game nahi khul sakti.');return}
   try{
     try{await Promise.race([Promise.all([document.fonts.load('40px Lalezar'),document.fonts.load('40px Lalezar','ĞİŞİدبي'),document.fonts.load('700 40px "Barlow Condensed"'),document.fonts.load('700 40px "Barlow Condensed"','éĞİŞ'),document.fonts.load('600 20px Barlow'),document.fonts.load('40px "Dela Gothic One"','ラーメン')]),new Promise(r=>setTimeout(r,2500))])}catch{}
