@@ -57,7 +57,7 @@ ch:[{n:'Heidi',f:1,sk:SKN.a,hr:['bun',BLN],top:['dress',[170,40,50],[250,246,236
  {n:'Noah',sk:SKN.a,hr:['quiff',LBR],top:['hood',[40,110,120],[246,240,230]],low:['wide',[58,60,66]],sh:[236,120,60],hd:['beanie',[240,200,70]],pr:'tez'},
  {n:'',sk:SKN.a,hr:['short',BRN],top:['coat',[70,80,100]],low:['suit',[50,52,58]],sh:[70,48,36],bd:'stub'},{n:'',f:1,sk:SKN.b,hr:['bob',BLK_],top:['plaid',[96,76,150]],low:['jeans',[40,44,60]],sh:[80,60,50],h:.95}]};
 const RIDER={n:'',sk:SKN.d,hr:['short',BLK_],top:['moto',[34,35,39],[206,40,40]],low:['jeans',[30,31,35]],sh:[24,24,26],hd:['helmet',[206,40,40]],h:1.02};
-for(const m in FOLK)NAMES[m]=FOLK[m].slice(0,6).map(c=>c.n);
+FOLK.az=FOLK.us;for(const m in FOLK)NAMES[m]=FOLK[m].slice(0,6).map(c=>c.n);
 const folk=()=>FOLK[MAP.id],who=n=>folk().findIndex(c=>c.n===n);
 const HEM={shirt:.83,tee:.84,hood:.82,suit:.77,kameez:.46,emb:.48,waist:.46,dress:.44,knit:.83,denim:.86,thobe:.09,abaya:.10,puffer:.80,plaid:.82,kimono:.12,coat:.56,moto:.88},YT=1.47;
 

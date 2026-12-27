@@ -52,7 +52,7 @@ const cubeFaces=[[[1,0,0],[0,0,-1],[0,-1,0]],[[-1,0,0],[0,0,1],[0,-1,0]],[[0,1,0
 // can be worked out bit by bit while the car is inside the tunnel.
 function setTime(key,wx){for(const _ of changeSky(key,wx));}
 function*changeSky(key,wx='saaf'){
-  TM=climate(key,wx);const s=TM.sun,jp=MAP.city?1:0;R.time=key;R.wx=wx;
+  TM=climate(key,wx);if(MAP.sunAt?.[key])TM.sun=MAP.sunAt[key];const s=TM.sun,jp=MAP.city?1:0;R.time=key;R.wx=wx;
   const consts=()=>{FR.set([...s,TM.shadow],84);FR.set([...TM.sunC,TM.cs],88);FR.set([...TM.amb,TM.fa[1]/.55],92);FR.set([TM.snow||0,MAP.mt||0,MAP.yellow?1:0,TM.wet],96);FR.set([...TM.fa,TM.dens],100);FR.set([...TM.fb,TM.fog?.012:.0021],104);
     const L=TM.lamp;FR.set([2.6*L,1.55*L,.72*L,L],108);if(jp){FR[99]=min(.95,TM.wet+(TM.night?.12:0));if(L)FR.set([1.55*L,1.28*L,.92*L,L],108)}
     FR.set([TUN[0],TUN[1],TM.night?.95:1.25,TM.rain||0],124);FR.set([Q.shadow,TM.disc,TM.belt*(jp?.7:1),jp],132);FR[121]=T.len;FR[123]=MAP.zebra};

@@ -313,7 +313,7 @@ function nearBike(CV,v,cam){const id=CABIN.id,u=use('car');gl.depthRange(0,.02);
 // who races a bike: the six others closest to it in speed
 const bikeRivals=id=>BIKES.filter(b=>b!==id&&(D[b].top<=D[id].top*1.18+1||D[id].top>70)).sort((a,b)=>abs(D[a].top-D[id].top)-abs(D[b].top-D[id].top)).slice(0,6);
 // a few bikes among the ordinary traffic of every country
-for(const[k,L]of Object.entries({pk:['safar','ustad','safar'],jp:['jugnu','tez150','kabootar'],us:['zalim','sardar','jugnu'],fr:['jugnu','badal','kabootar'],ae:['shikra','musafir','tez150'],tr:['jugnu','safar','badal'],ch:['musafir','ustad','badal']}))if(MAPS[k]){const t=MAPS[k].traffic=[...MAPS[k].traffic];L.forEach((id,i)=>t.splice(1+i*4,0,id))}
+for(const[k,L]of Object.entries({pk:['safar','ustad','safar'],jp:['jugnu','tez150','kabootar'],us:['zalim','sardar','jugnu'],fr:['jugnu','badal','kabootar'],ae:['shikra','musafir','tez150'],tr:['jugnu','safar','badal'],ch:['musafir','ustad','badal'],az:['sardar','zalim','sardar']}))if(MAPS[k]){const t=MAPS[k].traffic=[...MAPS[k].traffic];L.forEach((id,i)=>t.splice(1+i*4,0,id))}
 // the garage: which vehicle to fall back on when the chosen one is still locked
 const shelf=()=>D[opt.car].bike?BIKES:CARS;
 function remember(){if(owned(opt.car))D[opt.car].bike?opt.lastB=opt.car:opt.lastC=opt.car}
