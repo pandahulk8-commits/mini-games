@@ -2,7 +2,7 @@
 // Friends over the internet. A small public matchmaking server only introduces the phones to each other;
 // after that they talk directly, so the game needs no server of its own and nobody has to make an account.
 // The messages follow the format of the open PeerJS library, which is what that server is for.
-const NETCFG={url:'wss://0.peerjs.com/peerjs',ice:[{urls:'stun:stun.l.google.com:19302'},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]};
+const NETCFG={url:'wss://0.peerjs.com/peerjs',ice:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478','turn:eu-0.turn.peerjs.com:3478?transport=tcp'],username:'peerjs',credential:'peerjsp'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]};
 const NET={ws:null,id:'',token:'',want:false,host:false,links:new Map(),up:null,down:null,msg:null,bin:null,note:null};
 const netRand=(n,a='ABCDEFGHJKMNPQRSTUVWXYZ23456789')=>{const u=new Uint32Array(n);crypto.getRandomValues(u);return[...u].map(v=>a[v%a.length]).join('')};
 function netOpen(id){NET.id=id;NET.want=true;if(!NET.token)NET.token=netRand(12);return new Promise((ok,no)=>{

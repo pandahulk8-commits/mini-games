@@ -18,11 +18,12 @@ function dmgUI(){const v=DMG.v,h=$('dmg');h.hidden=v<.04||!opt.dmg||!!me.wreck;$
 const fixCost=()=>min(opt.money,round((250+DMG.v*900+(D[me.id]?.price||0)*.004*DMG.v)/50)*50);
 // k = how hard, in metres per second; x, z = where on the car
 function hurt(k,x,z,fast){
-  if(opt.dmg==='band'||MP.run||me.wreck||me.auto||free&&mode==='menu'||k<2.2)return;const C=me.car,add=clamp((k-2)/34,0,.55);
+  if(opt.dmg==='band'||MP.run||me.wreck||me.auto||free&&mode==='menu'||k<4)return;const C=me.car,add=clamp((k-4)/65,0,.32); // a light touch does nothing at all
   if(k>5&&trip)trip.hits=(trip.hits||0)+1;const i=(DMG.n++%8)*4,y=C.body?lerp(C.body[3][1],C.body[3][2],.5)*.62:.55;DENT.set([clamp(x,-C.wid/2,C.wid/2),y,clamp(z,-C.len/2,C.len/2),clamp(.05+k*.016,.05,.34)*(C.bike?.45:1)],i);
   DMG.v=min(1,DMG.v+add);if(DMG.v>.45&&inCar()&&!C.bike)$('crack').hidden=false;dmgUI();shake=max(shake,min(.8,k*.05));
   for(let j=0;j<min(9,k*.7);j++)scrap.push({p:toWorld(x,y+.1,z),v:[me.vx*.5+rr(-3,3),rr(2,5),me.vz*.5+rr(-3,3)],a:rr(0,6),w:rr(-9,9),s:rr(.06,.15),t:rr(2.4,4)});if(scrap.length>22)scrap.splice(0,scrap.length-22);
-  if(fast&&k>10.5||DMG.v>=1)explode()}
+  // only a really violent crash blows it up; small knocks can never add up to that
+  if(fast&&k>21||DMG.v>=1&&k>13)explode();else if(DMG.v>.94){DMG.v=.94;dmgUI()}}
 const toWorld=(x,y,z)=>{const c=cos(me.psi),s=sin(me.psi),f=fr(me.s);return[me.x+c*x+s*z,f.y+f.b*me.d+y,me.z+s*x-c*z]};
 function explode(){
   if(me.wreck)return;const v=hypot(me.vx,me.vz);DMG.v=1;me.burn=.0;me.ghost=99;me.wreck={t:0,y:0,vy:3.6+min(4.4,v*.10),roll:0,wr:(rnd()<.5?-1:1)*(3.2+min(4.5,v*.075)),pitch:0,wp:rr(-.9,.9),spin:rr(-1.7,1.7),down:0,cam:me.psi+PI+.5,wheels:[]};
