@@ -9,6 +9,7 @@ const EN={
   'Roz wali bike':'Everyday bike','Scooter':'Scooter','Street bike':'Street bike','Trail bike':'Trail bike','Classic bike':'Classic bike','Cafe racer':'Cafe racer','Lamba safar':'Adventure bike','Scrambler':'Scrambler','Naked bike':'Naked bike','Cruiser':'Cruiser','Chopper':'Chopper','Sport bike':'Sport bike','Electric bike':'Electric bike','Superbike':'Superbike','Sab se tez bike':'The fastest bike',
   'Gaari':'Cars','Bike':'Bikes','Gaari ya bike':'Car or bike','Baith jao':'Sit on it','Bas bike chalao':'Just ride','Bike phat gayi!':'Your bike blew up!','Bike badlo':'Change bike','Pichli bike':'Previous bike','Agli bike':'Next bike','Bike ka rang':'Bike colour','Camera: bike par baith kar':'Camera: on the bike','Camera: aage se':'Camera: front',
   'Rangon ka andaz':'Colour grading','Cinema':'Cinema','Qudrati':'Natural','Shokh':'Vivid','Garam':'Warm','Thanda':'Cool','Purana':'Vintage','Kala safaid':'B&W',
+  'Save karo':'Save','Aage chalao':'Continue','Camera: pahiye ke paas':'Camera: by the wheel','Camera: meter ke paas':'Camera: at the clocks',
   'Choti car':'Small car','Purani classic':'Old classic','Japani coupe':'Japanese coupe',
   'Pahiya':'Wheel','Teer':'Arrows','Khud':'Manual',
   'Chalo!':'Go!','Chalo ghoomne!':"Let's drive!",'Aakhri lap!':'Last lap!','Ulta ja rahe ho!':'Wrong way!','Jeet gaye!':'You win!','Race khatam':'Race over','Gear: khud badlo':'Gears: manual','Gear: automatic':'Gears: automatic',

@@ -101,7 +101,7 @@ function evScreen(g,all){
   g.save();g.beginPath();g.rect(w*.34,0,w*.66,h);g.clip();g.fillStyle='#1b2a30';g.fillRect(w*.34,0,w,h);if(typeof mapPic!=='undefined'&&mapPic&&me.x!==undefined){g.translate(w*.67,h*.62);const k=1.7/mapK*.34*2;g.rotate(-(me.psi||0));g.scale(k,k);g.drawImage(mapPic,-mapPic.width/2-me.x*mapK,-mapPic.height/2-me.z*mapK);g.setTransform(1,0,0,1,x+w*.67,y+h*.62);g.fillStyle='#4fd0ff';g.beginPath();g.moveTo(0,-24);g.lineTo(16,18);g.lineTo(0,9);g.lineTo(-16,18);g.fill()}g.restore();
   g.fillStyle='rgba(10,12,16,.9)';g.fillRect(0,h-54,w,54);for(let i=0;i<7;i++){g.fillStyle=['#4fd0ff','#ffd23c','#7affa0','#ff7aa8','#fff','#b08aff','#ff9a3c'][i];g.beginPath();g.roundRect(390+i*84,h-44,36,34,9);g.fill()}T('22.5°',96,h-26,30);g.restore();
 }
-let evT=0;function evTick(dt){if(!CABIN.cur||!INSIDE[CABIN.cur.id].ev||(evT-=dt)>0)return;evT=.22;evScreen(cabG);const[x,y,w,h]=CAB.S;tex(15,gl.TEXTURE_2D,W3.cab);const im=cabG.getImageData(x,y,w,h);gl.texSubImage2D(gl.TEXTURE_2D,0,x,y,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);tex(15,gl.TEXTURE_2D,null)}
+let evT=0;function evTick(dt){if(CABIN.cur?.bike)return bikeTick(dt);if(!CABIN.cur||!INSIDE[CABIN.cur.id].ev||(evT-=dt)>0)return;evT=.22;evScreen(cabG);const[x,y,w,h]=CAB.S;tex(15,gl.TEXTURE_2D,W3.cab);const im=cabG.getImageData(x,y,w,h);gl.texSubImage2D(gl.TEXTURE_2D,0,x,y,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);tex(15,gl.TEXTURE_2D,null)}
 
 // ---------- measuring up a car ----------
 function measure(d){

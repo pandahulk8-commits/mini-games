@@ -261,7 +261,7 @@ const poleRuns=()=>[[.045*T.len,.215*T.len],[.34*T.len,.51*T.len],[.80*T.len,.88
 const PROP={};
 function buildProps(){
   const len=T.len;for(const k in PROP)delete PROP[k];
-  const make=(name,far,draw)=>{if(name==='person')personDraw=draw;if(name==='brolly')brollyDraw=draw;const G=new Geo();draw(G);const c=new Copies(G.build(),2);c.far=far;PROP[name]=c;return c};
+  const make=(name,far,draw)=>{if(name==='person'){const c=new Copies(folkMesh(folk()[MAP.id==='pk'?6:0],MAP.id==='pk'?6:0,{lo:1,hue:1}),2);c.far=far;PROP[name]=c;return c}if(name==='brolly')brollyDraw=draw;const G=new Geo();draw(G);const c=new Copies(G.build(),2);c.far=far;PROP[name]=c;return c};
   const put=(c,s,d,h=0,turn=0,sx=1,sy=1,seed=rnd())=>{const A=abs(d);if(c===PROP.person&&A>7.2&&A<9.1){addWalker(s,d,h,turn,sy,seed);return}if(c===PROP.brolly){if(WALK.length)WALK.at(-1).brolly=1;return}if(A>7.25&&A<9.2&&c!==PROP.bars&&c!==PROP.person)addOb(s,d,c===PROP.bench?.62:.26);const F=at(s,d,h),f=fr(s);c.add(mod(s,len),[...F.o,f.psi+turn,sx,sy,lampAt(F.o[0],F.o[1]+1.5,F.o[2]),seed])};
   const putE=(c,p,s,turn,sx,sy,seed=rnd())=>c.add(mod(s,len),[...p,turn,sx,sy,lampAt(p[0],p[1]+1.5,p[2]),seed]);
   MAP.props(make,put,putE);boulders(make,putE);

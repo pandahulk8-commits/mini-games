@@ -111,7 +111,9 @@ const MATS=[
   // carbon fibre: two over, two under
   [pixel((x,y)=>{const i=x>>5,j=y>>5,o=((i+j)&3)<2,u=(x&31)/31,v=(y&31)/31,t=o?v:u,l=o?((x>>5)+(j&1)*2&3,u):v,h=.35+.55*sin(t*PI)*(.75+.25*sin(l*PI)),k=(o?238:118)*(.80+.20*sin(t*PI))*(.94+.12*at2(grain,o?x>>2:x*3,o?y*3:y>>2));return[k,k,k,h]}),.9,.22,.40],
   // racing numbers, sixteen on a sheet
-  [g=>{g.clearRect(0,0,S,S);wash(g,'#000');g.fillStyle='#fff';g.font=`italic 700 118px ${LATIN}`;g.textAlign='center';g.textBaseline='middle';['11','5','88','3','63','19','72','8','34','99','51','27','44','10','66','21'].forEach((n,i)=>g.fillText(n,(i%4+.47)*128,((i>>2)+.54)*128,112));const d=g.getImageData(0,0,S,S).data;for(let i=0;i<d.length;i+=4)d[i+3]=max(1,d[i]);return new Uint8Array(d.buffer)},.3,.5,.5]
+  [g=>{g.clearRect(0,0,S,S);wash(g,'#000');g.fillStyle='#fff';g.font=`italic 700 118px ${LATIN}`;g.textAlign='center';g.textBaseline='middle';['11','5','88','3','63','19','72','8','34','99','51','27','44','10','66','21'].forEach((n,i)=>g.fillText(n,(i%4+.47)*128,((i>>2)+.54)*128,112));const d=g.getImageData(0,0,S,S).data;for(let i=0;i<d.length;i+=4)d[i+3]=max(1,d[i]);return new Uint8Array(d.buffer)},.3,.5,.5],
+  // two empty sheets for the faces and clothes of the people, painted for each country in people.js
+  [()=>new Uint8Array(S*S*4).fill(128),.3,.75,.75],[()=>new Uint8Array(S*S*4).fill(128),.3,.8,.8]
 ];
 function materialArray(){
   const L=MATS.length,mk=u=>{const t=gl.createTexture();tex(u,gl.TEXTURE_2D_ARRAY,t);gl.texStorage3D(gl.TEXTURE_2D_ARRAY,10,gl.RGBA8,S,S,L);return t};

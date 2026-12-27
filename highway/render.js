@@ -138,7 +138,7 @@ function drawWorld(v,o){
   const piece=(k)=>{const p=W3.stat.part.get(k);if(p&&seen(pl,...p.c,p.r))drawPart(p)};
   for(const[d,c]of list){if(d<o.stat)piece(c+'|0');if(d<min(o.stat,360))piece(c+'|1');if(d<150&&!o.depth)piece(c+'|2');if(o.cars==='hi'&&d<[95,140,190][tier])piece(c+'|4');if(o.tall&&d<o.tall)piece(c+'|3')}
   if(!o.depth&&o.boats!==false)drawPart(W3.stat.part.get('boats'));
-  use(o.depth?'propD':'prop');for(const k in PROP){const p=PROP[k],f=min(p.far,o.prop);if(o.skip&&o.skip.includes(k))continue;p.stretch(...win(f),L)}
+  use(o.depth?'propD':'prop');for(const k in PROP){const p=PROP[k],f=min(p.far,o.prop);if(o.skip&&(o.skip.includes(k)||k[0]==='~'&&o.skip.includes('walker')))continue;p.stretch(...win(f),L)}
   if(o.road){use('road');gl.bindVertexArray(W3.road.vao);const n=W3.road.per,seg=(a,b)=>{const i=max(0,floor(a/T.ds)),j=min(T.N,ceil(b/T.ds));if(j>i)gl.drawElements(gl.TRIANGLES,(j-i)*n,gl.UNSIGNED_INT,i*n*4)};
     let[a,b]=win(o.road,40);a=mod(a,L);b=mod(b,L);if(a<b)seg(a,b);else{seg(a,L);seg(0,b)}}
   if(o.near){const u=use(o.depth?'treeD':'tree');gl.uniform2f(u.uLod,o.near,0);gl.uniform3fv(u.uEye,v.eye||e);const[a,b]=win(o.near+12,o.near*.5);FOREST.near.forEach((c,t)=>{if(t===TREE.grass||t===TREE.flower){if(o.grass){gl.uniform2f(u.uLod,o.grass,0);c.stretch(...win(o.grass+6,12),L);gl.uniform2f(u.uLod,o.near,0)}}else c.stretch(a,b,L)})}
@@ -240,7 +240,7 @@ async function buildWorld(id,step){
   ledger=[];seed=11;buildTrack();placeLamps();
   if(W3.artOf!==id){await say(q(0),'Boards',()=>artSheet(MAP));W3.artOf=id}
   W3.stat=await say(q(.12),MAP.city?'Shehar aur pul':'Bazaar, pul aur tunnel',()=>MAP.build());
-  await say(q(.4),'Sadak ka saman',()=>{WALK.length=0;OB.clear();personDraw=brollyDraw=null;PROP.person=PROP.brolly=PROP.walker=PROP.wbrolly=null;delete PROP.person;delete PROP.brolly;delete PROP.walker;delete PROP.wbrolly;return buildProps()});lifeProps();walkerProps();
+  await say(q(.4),'Sadak ka saman',()=>{WALK.length=0;OB.clear();brollyDraw=null;delete PROP.person;delete PROP.brolly;delete PROP.wbrolly;return buildProps()});for(const k in PROP)if(k[0]==='~')delete PROP[k];await say(q(.46),'Log aur unke kapre',()=>{lifeProps();if(W3.folkOf!==id){paintFolk();W3.folkOf=id}folkProps()});
   W3.road=buildRoad();W3.water=buildWater();
   W3.hills=await say(q(.52),'Zameen',buildHills);W3.mtn=buildMountains();
   await say(q(.72),'Darakht',buildTrees);

@@ -151,10 +151,23 @@ SH.stat=[MESH_IN+`
 layout(location=5)in vec4 aI;layout(location=6)in vec4 aJ;
 #endif
 `+COMMON+`out vec3 vW,vN;out vec2 vU;out vec4 vC;flat out vec4 vM;out vec2 vL;
+void spin(inout vec3 p,inout vec3 n,float y,float z,float a){float c=cos(a),s=sin(a);vec2 d=vec2(p.y-y,p.z-z);p.y=y+d.x*c+d.y*s;p.z=z+d.y*c-d.x*s;n.yz=vec2(n.y*c+n.z*s,n.z*c-n.y*s);} // bend forward about a joint
+void side(inout vec3 p,inout vec3 n,float x,float y,float a){float c=cos(a),s=sin(a);vec2 d=vec2(p.x-x,p.y-y);p.x=x+d.x*c-d.y*s;p.y=y+d.y*c+d.x*s;n.xy=vec2(n.x*c-n.y*s,n.y*c+n.x*s);} // lift out sideways
 void main(){vec3 p=aP,n=aN.xyz;vL=vec2(aC.a,0.);
   if(aM.w==7.){float k=max(length(p.xz-vec2(0.))-0.,0.);k=clamp(aP.x,0.,3.);float s=sin(uCam.w*5.-aP.x*2.6+aP.y)*.13*k;p.z+=s;n=normalize(n+vec3(cos(uCam.w*5.-aP.x*2.6+aP.y)*.33*step(.01,k),0.,0.)*sign(n.z));}
   #ifdef INST
-  float c=cos(aI.w),s=sin(aI.w);vec2 sz=aJ.xy;if(aJ.x>4.){float am=floor(aJ.y*.5)*.1,ph=aJ.x-8.,w=sin(ph)*am;sz=vec2(1.,aJ.y-floor(aJ.y*.5)*2.);float lg=clamp(p.x*18.,-1.,1.);if(p.y<.5){float k=lg*w,L=.78-p.y;p.z-=L*sin(k);p.y+=L*(1.-cos(k))+max(0.,lg*cos(ph))*am*.16;}else if(abs(p.x)>.275&&p.y>.7&&p.y<1.2)p.z+=(1.34-p.y)*sign(p.x)*w*.8;else p.z-=am*.05*(p.y-.6);p.y+=abs(cos(ph))*am*.05;}else if(aM.w==8.&&aP.x>.2)p.y+=sin(uCam.w*7.+aJ.w*30.)*.07*(p.y-1.3)*3.;p*=vec3(sz.x,sz.y,sz.x);p=vec3(c*p.x+s*p.z,p.y,s*p.x-c*p.z)+aI.xyz;n=vec3(c*n.x+s*n.z,n.y,s*n.x-c*n.z);vL=aJ.zw;
+  float c=cos(aI.w),s=sin(aI.w);vec2 sz=aJ.xy;
+  if(aM.w>17.5){ // a person. Bone number in the corner's lamp value: 0 body, 1 leg, 2 skirt, 3 arm, 4 head
+    int bn=int(aC.a*10.+.5);bool go=aJ.x>4.,wv=aJ.x>2.5&&!go;float am=go?floor(aJ.y*.5)*.1:0.,ph=aJ.x-8.,sg=p.x<0.?-1.:1.,sd=aJ.w*40.,id=1.-min(am*2.2,1.),t=uCam.w;
+    sz=vec2(go||wv?1.:aJ.x,go?aJ.y-floor(aJ.y*.5)*2.:aJ.y);float th=sg*sin(ph)*am,kn=max(0.,sg*cos(ph))*am*1.35;
+    if(bn==5){th*=.52;kn*=.5;bn=1;}if(bn==1){spin(p,n,.49,.016,-kn*smoothstep(.55,.43,p.y));spin(p,n,.90,0.,th*smoothstep(1.,.82,p.y));}
+    else if(bn==2){float k=clamp(p.x*9.,-1.,1.)*sin(ph)*am*.62*smoothstep(.92,.40,p.y);spin(p,n,.90,0.,k);p.z*=1.+am*.55*smoothstep(.9,.2,p.y);}
+    else if(bn==3){
+      if(wv&&p.x>0.){side(p,n,.226,1.12,(.42+.42*sin(t*7.+sd))*smoothstep(1.17,1.07,p.y));side(p,n,.165,1.375,2.12*smoothstep(1.44,1.36,p.y));}
+      else{spin(p,n,1.12,-.02,(.16+am*.75+.10*id*(1.+sin(t*.6+sd+sg)))*smoothstep(1.17,1.07,p.y));spin(p,n,1.385,0.,-th*.85+.02*sin(t*1.1+sd)*id);side(p,n,.176*sg,1.385,sg*.05*am);}}
+    else if(bn==4){float a=(.42*sin(t*.41+sd)+.22*sin(t*.93+sd*1.7))*(id*.8+.2),q=(p.y-1.48)*.10*sin(t*.7+sd)*id,ca=cos(a),sa=sin(a);p.xz=vec2(ca*p.x+sa*p.z,ca*p.z-sa*p.x);n.xz=vec2(ca*n.x+sa*n.z,ca*n.z-sa*n.x);p.z+=q;}
+    float br=.5+.5*sin(t*1.5+sd);if(bn==0)p.z*=1.+.018*br*smoothstep(1.0,1.25,p.y);p.x+=id*.010*sin(t*.8+sd)*smoothstep(.1,1.2,p.y);p.z+=am*.075*max(p.y-.6,0.);p.y+=abs(cos(ph))*am*.045;}
+  else if(aJ.x>4.){float am=floor(aJ.y*.5)*.1,ph=aJ.x-8.,w=sin(ph)*am;sz=vec2(1.,aJ.y-floor(aJ.y*.5)*2.);float lg=clamp(p.x*18.,-1.,1.);if(p.y<.5){float k=lg*w,L=.78-p.y;p.z-=L*sin(k);p.y+=L*(1.-cos(k))+max(0.,lg*cos(ph))*am*.16;}else if(abs(p.x)>.275&&p.y>.7&&p.y<1.2)p.z+=(1.34-p.y)*sign(p.x)*w*.8;else p.z-=am*.05*(p.y-.6);p.y+=abs(cos(ph))*am*.05;}else if(aM.w==8.&&aP.x>.2)p.y+=sin(uCam.w*7.+aJ.w*30.)*.07*(p.y-1.3)*3.;p*=vec3(sz.x,sz.y,sz.x);p=vec3(c*p.x+s*p.z,p.y,s*p.x-c*p.z)+aI.xyz;n=vec3(c*n.x+s*n.z,n.y,s*n.x-c*n.z);vL=aJ.zw;
   #endif
   vW=p;vN=n;vU=aU;vC=vec4(aC.rgb*aC.rgb,aN.w*.5+.5);vM=aM;gl_Position=uVP*vec4(p,1.);}`,
 `
@@ -210,12 +223,14 @@ void main(){
   else if(f==13){vec2 u=vU;float t=uCam.w;vec3 c=.5+.5*cos(6.283*(u.x*.55+u.y*.4+t*.09+vec3(0.,.33,.67)));vec2 p=vec2(fract(u.x*1.+t*.11)-.5,u.y-.5);c=mix(c,vec3(1.),smoothstep(.26,.24,length(p*vec2(1.6,1.)))*.85);c*=.55+.45*step(.12,fract(u.y*30.));al=c*.3;em=c*c*(.55+uLampC.a*1.7);ro=.2;}
   else if(f==14){float r=.30+.70*smoothstep(-.2,.5,sin(vU.x*3.+vU.y*2.-uCam.w*2.4));vec3 c=.55+.45*cos(6.283*(vU.y*.11+vU.x*.07+uCam.w*.045+vec3(0.,.33,.67)));al=vC.rgb*.5;em=c*r*(.10+uLampC.a*4.6);}
   else if(f==15){vec3 u=vec3(vU,vM.x);vec4 t=texture(uAlb,u),n=texture(uNrm,u);al*=t.rgb*t.rgb;ro=n.z;ao*=mix(1.,n.w,.8);if(l<110.)N=bumpy(N,vW,vU,(n.xy*2.-1.)*smoothstep(110.,30.,l));em=al*uLampC.a*1.5*smoothstep(.62,.80,t.a)*step(.3,fract(sin(dot(floor(vU*2.),vec2(12.9,78.2)))*437.5));}
+  else if(f==18||f==19){vec3 k=f==19?hue(vL.y):al;if(vM.x>.5){vec4 t=texture(uAlb,vec3(vU,vM.x));al=t.rgb*t.rgb*mix(vec3(1.),k,smoothstep(.60,.90,t.a));}else al=k;al*=.66;}
   else if(f==8)al=hue(vL.y);else if(f==9)al=mix(hue(vL.y),vec3(.6),.55);
   if(uSkyB.x>0.&&f!=4){float k=smoothstep(.42,.70,N.y+(texture(uNoise,vW.xz*.31).b-.5)*.5)*uSkyB.x;al=mix(al,vec3(.82,.87,.94),k);ro=mix(ro,.8,k);me*=1.-k;em*=1.-k*.8;ao=mix(ao,1.,k*.6);}
   vec3 c;
   if(f==4){float k=vL.x;c=al*(TL*uTun.z*k*ao+headl(vW,N));vec3 R2=reflect(-V,N);c+=vec3(.74,.86,1.06)*uTun.z*k*ao*(.03+.5*pow(1.-clamp(dot(N,V),0.,1.),5.))*(1.-ro)*2.2;}
   else c=lit(al,N,V,ro,me,ao,1.,vL.x,vW);
   if(f==7)c+=al*uSunC.rgb*.25*max(-dot(N,uSun.xyz),0.);
+  if(f==18||f==19)c+=al*(env(vec3(N.x,abs(N.y)*.5+.3,N.z),6.5)*uSkyA.rgb*.70+uSunC.rgb*(.12+.10*max(dot(N,normalize(vec3(-uSun.x,.4,-uSun.z))),0.))); // light thrown back up from the ground and the walls
   o=enc(fog(c+em,vW));}
 #endif
 `];
@@ -434,6 +449,7 @@ void main(){
   }
   vec3 Nb=N,Nc=N;
   if(f==1||f==9){al=vK.rgb;coat=1.;me=.35+vK.a*.35;ro=.34;float k=texture(uNoise,vL.xy*7.3+vL.zy*9.1).a;al*=1.+(k-.5)*.5*vK.a;vec4 fk=texture(uNoise,vL.xy*23.+vL.zy*31.);Nb=normalize(N+(fk.rgb-.5)*.30*vK.a);vec3 op=texture(uNoise,vL.xz*2.7+vL.yy*1.9).rgb-.5;Nc=normalize(N+op*.010);al*=1.-.93*ln;coat*=1.-.85*ln;}
+  else if(f==18){if(vM.x>.5){vec4 t=texture(uAlb,vec3(vU,vM.x));al=t.rgb*t.rgb*mix(vec3(1.),al,smoothstep(.60,.90,t.a));}al*=.75;}
   else if(f==2){al=vec3(.004,.006,.007);ro=.05;coat=1.25;me=0.;}
   else if(f==3){em=vC.rgb*(vS.y*1.1+vS.x*7.);al=vC.rgb*.35;coat=.8;}
   else if(f==10){em=vC.rgb*(.9+vS.y*2.+vS.x*8.);al=vC.rgb*.3;}

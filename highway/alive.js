@@ -8,11 +8,11 @@ const SOFT={sher:1.75,dala:1.7,nawab:1.6,chiriya:1.35,rick:1.5,van:1.4,bus:1.7,p
 const joltS=(s)=>inside(mod(s,T.len),BR)?.016*smooth(.55,.1,abs(mod(s,17)-1)):0;
 const roadBump=(s,d)=>.0065*sin(s*.27+1)+.0055*sin(s*.61+d*.7)+.0030*sin(s*2.3+d*2.1)*sin(s*.13)+smooth(5.2,6.1,abs(d))*.011*sin(s*3.1)+joltS(s);
 function springs(q,dt,s,d,dir,v,along,lat){
-  const S=q.sp||(q.sp={h:0,hv:0,p:0,pv:0,r:0,rv:0,w:[0,0,0,0]});if(dt<=0)return;const C=q.car,soft=SOFT[q.id]||(heavy(q.id)?1.7:1),k=185/soft,c=2*.27*sqrt(k),a=C.len*.30,b=C.wid*.42,go=still?0:min(1,v/7)*(1.2+.45*soft);
+  const S=q.sp||(q.sp={h:0,hv:0,p:0,pv:0,r:0,rv:0,w:[0,0,0,0]});if(dt<=0)return;const C=q.car,soft=SOFT[q.id]||(heavy(q.id)?1.7:C.kg?.75+.38*C.kg/170:1),bk=C.bike?1.9:1,k=185/soft,c=2*.27*sqrt(k),a=C.len*.30,b=C.wid*.42,go=still?0:min(1,v/7)*(1.2+.45*soft);
   let H=0,P=0,R_=0;
   for(let i=0;i<4;i++){const x=i&1?b:-b,z=i<2?a:-a,w=roadBump(s+z*dir,d+x*dir)*go,wv=clamp((w-S.w[i])/dt,-.7,.7);S.w[i]=w;const y=S.h+S.p*z-S.r*x,yv=S.hv+S.pv*z-S.rv*x,f=(k*(w-y)+c*(wv-yv))*.25;H+=f;P+=f*z/(a*a);R_-=f*x/(b*b)}
-  P+=k*clamp(along*.0034*soft,-.062,.050);R_+=k*clamp(-lat*.0044*soft,-.095,.095);
-  S.hv+=H*dt;S.pv+=P*dt;S.rv+=R_*dt;S.h=clamp(S.h+S.hv*dt,-.075,.10);S.p=clamp(S.p+S.pv*dt,-.085,.085);S.r=clamp(S.r+S.rv*dt,-.13,.13);q.roll=S.r;q.pitch=S.p}
+  P+=k*clamp(along*.0034*soft*bk,-.062*bk,.050*bk);R_+=k*clamp(-lat*.0044*soft,-.095,.095);
+  S.hv+=H*dt;S.pv+=P*dt;S.rv+=R_*dt;S.h=clamp(S.h+S.hv*dt,-.075,.10);S.p=clamp(S.p+S.pv*dt,-.085*min(bk,1.3),.085);S.r=clamp(S.r+S.rv*dt,-.13,.13);q.roll=S.r;q.pitch=S.p}
 // a knock: the body rocks away from the side that was hit
 function jolt(q,k,x,z){const S=q.sp;if(!S)return;const j=min(1,k*.07)/(q.m>2?3:1);S.rv+=clamp(x,-1,1)*j*1.5;S.pv+=clamp(z*.6,-1,1)*-j*.9;S.hv+=j*.55}
 
@@ -35,13 +35,12 @@ function splineRide(q,dt,all){
 // ================= crowd steering =================
 // People on the pavement. Each one adds up a few simple pushes: keep walking my way, stay on my side, do not touch
 // anyone, go round posts and trees, step back from a fast car, run from an explosion.
-const WALK=[],OB=new Map(),okey=(s,d)=>floor(s/2.5)*2+(d>0?1:0);let honkT=0,personDraw=null,brollyDraw=null;
+const WALK=[],OB=new Map(),okey=(s,d)=>floor(s/2.5)*2+(d>0?1:0);let honkT=0,brollyDraw=null;
 const addOb=(s,d,r=.28)=>{s=mod(s,T.len);const k=okey(s,d);if(!OB.has(k))OB.set(k,[]);OB.get(k).push([s,d,r])};
 function addWalker(s,d,h,turn,sy,hue){const i=WALK.length,q=mod(i*.618034,1),dir=q<.5?1:-1,side=sign(d);WALK.push({s:mod(s,T.len),home:mod(s,T.len),span:30+70*mod(i*.381,1),d,side,dir,v0:1.05+.55*mod(i*.7548,1),lane:side*(dir*side>0?8.45:7.72)+.18*sin(i*3.1),vs:0,vd:0,psi:fr(s).psi+turn,y:h,sy,hue,ph:i*1.9,walk:i%5<4,t:4+14*mod(i*.2917,1),fear:0,hop:0,brolly:0,lamp:-1,lt:0})}
-function walkerProps(){const kl=ledger;const mk=(name,draw,cap)=>{const G=new Geo();draw(G);const c=new Copies(G.build(),2,5,cap);c.far=170;c.stretch=()=>{if(c.n)c.range(0,c.n)};PROP[name]=c};if(personDraw)mk('walker',personDraw,130);if(brollyDraw)mk('wbrolly',brollyDraw,70);ledger=kl}
 const NEARW=[],WG=new Map();
 function crowdStep(dt){
-  dt=min(dt,.05);NEARW.length=0;WG.clear();if(!WALK.length||!PROP.walker)return;const here=me.s,run=me.wreck&&me.wreck.t<9;honkT=max(0,honkT-dt);
+  dt=min(dt,.05);NEARW.length=0;WG.clear();if(!WALK.length||!PROP['~n0'])return;const here=me.s,run=me.wreck&&me.wreck.t<9;honkT=max(0,honkT-dt);
   for(const w of WALK){const g=gapTo(w.s,here);if(abs(g)>150)continue;w.g=g;NEARW.push(w);const k=okey(w.s,w.d);let c=WG.get(k);if(!c)WG.set(k,c=[]);c.push(w)}
   if(dt<=0)return;const cells=floor(T.len/2.5);
   for(const w of NEARW){
@@ -66,6 +65,6 @@ function crowdStep(dt){
     const v=hypot(w.vs,w.vd);w.ph+=v*dt*4.6;w.v=v;const want=v>.25?f.psi+atan2(w.vd,w.vs):f.psi+(w.look>0===w.side>0?1:-1)*PI/2*(w.look>0?1:1);w.psi+=wrapA(want-w.psi)*min(1,dt*(v>.25?7:3));if(w.hop>0)w.hop=max(0,w.hop-dt*2.6);
     if((w.lt-=dt)<0){w.lt=.6;w.lamp=lampAt(f.x+f.rx*w.d,f.y+1.6,f.z+f.rz*w.d)}}
 }
-function poseCrowd(){const c=PROP.walker,b=PROP.wbrolly;if(!c)return;c.clear();if(b)b.clear();
-  for(const w of NEARW){const p=at(w.s,w.d,w.y).o,am=min(9,round(clamp((w.v||0)/1.5,0,1.7)*5)),row=[p[0],p[1]+sin(w.hop*PI)*.16,p[2],w.psi,8+mod(w.ph,TAU),w.sy+2*am,max(0,w.lamp),w.hue];c.push(row);if(b&&w.brolly)b.push(row)}
-  c.send();if(b)b.send()}
+function poseCrowd(){if(!PROP['~n0'])return;const b=PROP.wbrolly,close=[12,20,30][tier]*(cam.fov<.6?1.5:1);if(b)b.clear();for(let i=0;i<8;i++){PROP['~n'+i].clear();PROP['~f'+i].clear()}
+  for(const w of NEARW){const p=at(w.s,w.d,w.y).o,am=min(9,round(clamp((w.v||0)/1.5,0,1.7)*5)),row=[p[0],p[1]+sin(w.hop*PI)*.16,p[2],w.psi,8+mod(w.ph,TAU),w.sy+2*am,max(0,w.lamp),w.hue],i=w.who??(w.who=floor(mod(w.hue*97.13+w.ph*.37,1)*8)),N=PROP['~n'+i],F=PROP['~f'+i];if(hypot(p[0]-cam.e[0],p[2]-cam.e[2])<close&&N.n<24)N.push(row);else if(F.n<40)F.push(row);if(b&&w.brolly&&b.n<70)b.push(row)}
+  for(let i=0;i<8;i++){PROP['~n'+i].send();PROP['~f'+i].send()}if(b)b.send()}
