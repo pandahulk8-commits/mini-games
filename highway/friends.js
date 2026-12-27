@@ -50,9 +50,9 @@ function mpHostMsg(L,m){let p=MP.ps.find(p=>p.L===L);
   else if(m.t==='bye'){L.up=false;netDrop(L);mpGone(p)}
   else if(m.t==='sit'){if(MP.run&&MP.mode==='free'&&p.on&&p.r<0&&mpP(m.to)?.on&&mpSeatFree(m.to,p.s)&&!MP.ps.some(q=>q.r===p.s)){p.r=m.to;const e={t:'sit',s:p.s,to:m.to,c:mpPos(m.c)};mpCast(e);mpEvent(e);mpRoom()}}
   else if(m.t==='out'){if(p.r>=0&&MP.mode==='free'){const e={t:'out',s:p.s,to:p.r};p.r=-1;mpCast(e);mpEvent(e);mpRoom()}}
-  else if(['chat','horn','fin'].includes(m.t)){const e=mpClean(m,p.s);if(e){mpCast(e,L);mpEvent(e)}}}
+  else if(['chat','horn','fin','want'].includes(m.t)){const e=mpClean(m,p.s);if(e){mpCast(e,L);mpEvent(e)}}}
 const mpPos=c=>Array.isArray(c)&&c.length===3&&c.every(Number.isFinite)?c.map(v=>+v.toFixed(2)):null;
-function mpClean(m,s){if(m.t==='chat'){const q=Number.isInteger(m.q)&&SAYS[m.q]?m.q:-1,x=q<0?mpText(m.m,60):'';return q<0&&!x?null:{t:'chat',s,q,m:x}}if(m.t==='horn')return{t:'horn',s};if(m.t==='fin')return{t:'fin',s,k:mpNum(m.k,1,36000)};return null}
+function mpClean(m,s){if(m.t==='chat'){const q=Number.isInteger(m.q)&&SAYS[m.q]?m.q:-1,x=q<0?mpText(m.m,60):'';return q<0&&!x?null:{t:'chat',s,q,m:x}}if(m.t==='horn')return{t:'horn',s};if(m.t==='want')return MAPS[m.k]?{t:'want',s,k:m.k}:null;if(m.t==='fin')return{t:'fin',s,k:mpNum(m.k,1,36000)};return null}
 function mpGuestMsg(m){switch(m.t){
   case'pi':netSend(MP.link,{t:'po',k:m.k});break;
   case'no':mpFail(m.w==='full'?en('Room bhar gaya hai, 5 log pehle se hain.','The room is full, 5 players are already in.'):en('Dono ka game alag version hai. Dono page refresh karo.','You have different versions of the game. Both refresh the page.'));break;
@@ -63,7 +63,7 @@ function mpGuestMsg(m){switch(m.t){
   case'set':mpLoad(m);break;
   case'go':mpGo({mode:m.mode==='free'?'free':'race',in:mpNum(m.in,-7200,8,3.6),g:Array.isArray(m.g)?m.g.filter(Number.isInteger):[]});break;
   case'sit':case'out':mpEvent({t:m.t,s:m.s|0,to:m.to|0,c:mpPos(m.c)});break;
-  case'chat':case'horn':case'fin':{const e=mpClean(m,m.s|0);if(e&&e.s!==MP.slot)mpEvent(e)}}}
+  case'chat':case'horn':case'fin':case'want':{const e=mpClean(m,m.s|0);if(e&&e.s!==MP.slot)mpEvent(e)}}}
 // something this player did: show it here and tell the others
 function mpDo(m){const e=mpClean(m,MP.slot);if(!e)return;mpEvent(e);if(MP.host)mpCast(e);else netSend(MP.link,e)}
 
@@ -76,7 +76,7 @@ function mpReady(force){if(!MP.host||MP.st!=='load')return;if(MP.ps.length<2){MP
   for(const p of MP.ps)p.on=p.ok?1:0;for(const p of MP.ps)if(p.r>=0&&!mpP(p.r)?.on)p.r=-1;const g=MP.ps.filter(p=>p.on&&p.r<0).map(p=>p.s);for(let i=g.length-1;i>0;i--){const j=floor(Math.random()*(i+1));[g[i],g[j]]=[g[j],g[i]]}
   MP.st='run';MP.mode=MP.cfg.mode;const T=MP.mode==='race'?4.4:.6;mpRoom();for(const p of MP.ps)if(p.L&&p.on)netSend(p.L,{t:'go',mode:MP.mode,in:max(.1,T-(p.lat||0)/1000),g});mpGo({mode:MP.mode,in:T,g})}
 const mpLate=p=>netSend(p.L,{t:'set',...MP.cfg});
-function mpGo(o){const p=mpMe();if(!p)return;Object.assign(MP,{run:1,mode:o.mode,grid:o.g,ui:false,menu:false,over:0,chat:false,ride:p.r,paint:null,drv:null,goAt:performance.now()+o.in*1000,log:[]});p.on=1;trip=null;actOff();BYE.length=0;free=o.mode==='free';lastFin='';tryFull();audioOn();$('hud').classList.toggle('free',free);if(D[mpCar()]!==D[opt.car])opt.car=mpCar();
+function mpGo(o){const p=mpMe();if(!p)return;Object.assign(MP,{run:1,mode:o.mode,grid:o.g,ui:false,menu:false,over:0,chat:false,ride:p.r,paint:null,drv:null,pick:null,sw:0,goAt:performance.now()+o.in*1000,log:[]});p.on=1;trip=null;actOff();BYE.length=0;free=o.mode==='free';lastFin='';tryFull();audioOn();$('hud').classList.toggle('free',free);if(D[mpCar()]!==D[opt.car])opt.car=mpCar();
   mode=free||o.in<0?'race':'count';count=o.in;reset();clock=0;heading=1;mpHud();$('mpl').replaceChildren();show();say('');if(free)say('Chalo ghoomne!',1.4);else if(o.in<0)say('Chalo!',1.2);document.activeElement?.blur()}
 // called at the end of reset(): put everybody on the grid
 function mpGrid(){const G=MP.grid,put=s=>{const i=max(0,G.indexOf(s)),k=MAP.right?1:-1;return MP.mode==='race'?{tot:-(8+floor(i/2)*9+i%2*3.6),d:i%2?-2.5:2.5}:{tot:12+i*9.5,d:k*2.6}},stand=(s)=>{const a=put(s),f=fr(a.tot);Object.assign(me,{tot:a.tot,s:mod(a.tot,T.len),d:a.d,x:f.x+f.rx*a.d,z:f.z+f.rz*a.d,psi:f.psi})};
@@ -92,7 +92,7 @@ function mpSync(){if(!MP.run)return;const now=performance.now();for(const p of M
     else if(q&&i>=0){if(p.on&&p.r>=0&&MP.mode==='free'){if(!q.left)q.left=now+(ACT.on?ACT.end*1000+2500:900)}else rivals.splice(i,1)}
     if(q)q.rid=MP.ps.find(r=>r.on&&r.r===p.s)?.s}
   for(let i=rivals.length-1;i>=0;i--)if(rivals[i].net&&!mpP(rivals[i].slot)){delete MP.net[rivals[i].slot];rivals.splice(i,1)}
-  if(MP.ride>=0&&(!mpP(MP.ride)||mpMe()?.r!==MP.ride)&&!ACT.on){mpDropOff();toast(en('Ab tum apni gaari mein ho.','You are back in your own car.'))}mpHud();if(!$('end').hidden)mpTable()}
+  if(MP.ride>=0&&(!mpP(MP.ride)||mpMe()?.r!==MP.ride)&&!ACT.on){mpDropOff();toast(en('Ab tum apni gaari mein ho.','You are back in your own car.'))}if(MP.ride>=0&&MP.drv&&mpP(MP.ride)&&(me.id!==MP.drv.id||MP.paint!==mpP(MP.ride).p)&&!ACT.on)mpAboard();mpHud();if(!$('end').hidden)mpTable()}
 function mpStop(){MP.run=0;MP.ride=-1;MP.paint=null;MP.drv=null;MP.menu=false;MP.chat=false;MP.net={};actOff();for(let i=rivals.length-1;i>=0;i--)if(rivals[i].net)rivals.splice(i,1);$('hud').classList.remove('mp','rider');document.querySelector('.pos small').textContent='/'+GRID;$('mpc').hidden=true;$('mpl').replaceChildren();for(const e of $('mpt').children)e.hidden=true;$('mpsit').hidden=true;if(D[opt.car]){me.id=opt.car;me.car=D[opt.car]}CABIN.id=null}
 function mpAgain(){if(MP.host)mpStart()}
 function mpLobby(){mpStop();const p=mpMe();if(p)p.on=0;MP.ui=true;mode='menu';if(MP.host){MP.st='lobby';for(const q of MP.ps)q.on=0;mpRoom()}else netSend(MP.link,{t:'idle'});reset();menuUI();show();mpUI()}
@@ -126,7 +126,8 @@ function mpStep(dt){MP.stepAt=performance.now();if(!MP.run)return;for(let i=riva
 function mpEvent(m){const p=mpP(m.s);if(!p)return;
   if(m.t==='chat'){const t=m.q>=0?en(...SAYS[m.q]):m.m;mpLine(m.s===MP.slot?en('Tum','You'):p.n,t,p);const q=MP.net?.[m.s];if(q){q.say=t;q.sayT=performance.now()+4500}if(m.s!==MP.slot)beep(1320,.07,'triangle',.14)}
   else if(m.t==='horn'){if(m.s!==MP.slot)mpHorn(m.s)}
-  else if(m.t==='fin'){const q=MP.net?.[m.s];if(q&&MP.run&&!q.end){q.end=m.k;mpNews(p.n+en(' ne race poori kar li: ',' finished: ')+mmss(m.k));if(q===MP.drv&&!me.end){me.end=m.k;mpFinish()}else if(!$('end').hidden)mpTable()}}
+  else if(m.t==='want'){const t=en('Chalo ',"Let's go to ")+MAPS[m.k].name+'!',me_=m.s===MP.slot;if(MP.run)mpLine(me_?en('Tum','You'):p.n,t,p);if(!MP.run||!$('end').hidden||MP.menu)toast((me_?en('Tum','You'):p.n)+': '+t);if(MP.host&&!me_){MP.pick=m.k;if(MP.menu)mpMenu();if(!$('end').hidden)mpTable()}}
+  else if(m.t==='fin'){const q=MP.net?.[m.s];if(q&&MP.run&&!q.end){q.end=m.k;q.was=q.car.name;mpNews(p.n+en(' ne race poori kar li: ',' finished: ')+mmss(m.k));if(q===MP.drv&&!me.end){me.end=m.k;mpFinish()}else if(!$('end').hidden)mpTable()}}
   else if(m.t==='sit'&&MP.run){p.r=m.to;if(m.to===MP.slot){if(ACT.on)actOff();startBoard(1,{i:p.s,p:m.c||mpBeside(),mp:1});say(p.n+en(' baith raha hai',' is getting in'),1.6,1)}else if(m.s===MP.slot){const q=MP.net[m.to];if(q){const c=[me.x,groundAt([me.x,0,me.z]),me.z];MP.ride=m.to;MP.drv=q;const i=rivals.indexOf(q);if(i>=0)rivals.splice(i,1);q.left=0;mpAboard();mpRide(.001);startBoard(1,{i:MP.slot,p:m.c||c,mp:2});cam.ready=false}}}
   else if(m.t==='out'&&MP.run){p.r=-1;if(m.to===MP.slot&&me.v<4){if(ACT.on)actOff();startBoard(-1,{i:p.s,p:mpBeside(),mp:1})}else if(m.s===MP.slot&&MP.ride>=0){if(ACT.on)actOff();if(me.v<4)startBoard(-1,{i:MP.slot,p:mpBeside(),mp:2});else mpDropOff()}}}
 const mpBeside=()=>{const f=fr(me.s),k=kerbR()*heading,d=k*6.62;return at(me.s-heading*2.2,d,.16).o};
@@ -154,12 +155,12 @@ function mpTags(){const box=$('mpt');mpSitBtn();if(!MP.run||$('hud').hidden||ACT
 // ================= the finish =================
 const MPRIZE=[8000,5000,3000,2000,1500];let lastFin='';
 function mpFinish(){const rd=MP.ride>=0;if(!rd){me.end=clock;me.auto=true;me.v=hypot(me.vx,me.vz);me.yaw=0;mpDo({t:'fin',k:+clock.toFixed(2)})}mode='done';doneAt=0;MP.over=1;const pos=ranked().indexOf(me)+1,pz=round(MPRIZE[pos-1]*(rd?.5:1));
-  if(!rd){const rec=!opt.best[me.id]||clock<opt.best[me.id];if(rec)opt.best[me.id]=clock;$('rec').hidden=!rec;$('bestT').textContent=me.car.name+(LANG==='en'?' best time: ':' ka best time: ')+mmss(opt.best[me.id]);if(pos===1)opt.wins++}else{$('rec').hidden=true;$('bestT').textContent=en(mpP(MP.ride).n+' ke saath',"Riding with "+mpP(MP.ride).n)}
+  me.was=me.car.name;if(!rd){const rec=!MP.sw&&(!opt.best[me.id]||clock<opt.best[me.id]);if(rec)opt.best[me.id]=clock;$('rec').hidden=!rec;$('bestT').textContent=me.car.name+(LANG==='en'?' best time: ':' ka best time: ')+mmss(opt.best[me.id]||clock);if(pos===1)opt.wins++}else{$('rec').hidden=true;$('bestT').textContent=en(mpP(MP.ride).n+' ke saath',"Riding with "+mpP(MP.ride).n)}
   $('prize').textContent='+ '+rs(pz);earn(pz,en('Dosto ki race, ','Race with friends, ')+en(pos+' number','place '+pos));save();mpTable();say(pos===1?'Jeet gaye!':'Race khatam',1.6);chime(pos===1)}
 function mpTable(){const o=ranked(),pos=o.indexOf(me)+1;$('head').textContent=pos<4?tx(['Pehli position!','Doosri position','Teesri position'][pos-1]):LANG==='en'?'You came '+pos+'th':pos+' number par aaye';
-  $('table').replaceChildren(...o.map((q,i)=>{const tr=document.createElement('tr'),s=q===me?(MP.ride>=0?MP.ride:MP.slot):q.slot,r=MP.ps.find(p=>p.on&&p.r===s),n=s===MP.slot?tx('Tum'):mpP(s)?.n||q.name;if(q===me)tr.className='me';[i+1,n+(r?' + '+(r.s===MP.slot?tx('Tum'):r.n):''),q.car.name,q.end?mmss(q.end):en('chal raha hai','racing')].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});return tr}));
-  $('again').disabled=!MP.host;$('again').textContent=MP.host?tx('Dobara race'):en('Host ka intezar','Waiting for host');$('home2').textContent='Room'}
-function mpEndUI(){$('again').disabled=false;$('again').textContent=tx('Dobara race');kindUI()}
+  $('table').replaceChildren(...o.map((q,i)=>{const tr=document.createElement('tr'),s=q===me?(MP.ride>=0?MP.ride:MP.slot):q.slot,r=MP.ps.find(p=>p.on&&p.r===s),n=s===MP.slot?tx('Tum'):mpP(s)?.n||q.name;if(q===me)tr.className='me';[i+1,n+(r?' + '+(r.s===MP.slot?tx('Tum'):r.n):''),q.end&&q.was||q.car.name,q.end?mmss(q.end):en('chal raha hai','racing')].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});return tr}));
+  $('again').disabled=!MP.host;$('again').textContent=MP.host?tx('Dobara race'):en('Host ka intezar','Waiting for host');$('home2').textContent='Room';const w=$('mpw'),a=el('div','opt'),b=el('div','opt');w.hidden=false;w.replaceChildren(a,b);vehicleRow(a);mapRow(b)}
+function mpEndUI(){$('mpw').hidden=true;$('again').disabled=false;$('again').textContent=tx('Dobara race');kindUI()}
 
 // ================= the lobby card =================
 function mpOpen(code){MP.ui=true;MP.err='';if(peek)look(false);$('sets').hidden=true;if(!MP.on)MP.pre=code||'';show();mpUI()}
@@ -178,8 +179,12 @@ function mpUI(){if(!MP.ui)return;const b=$('mpb');b.replaceChildren();$('mph').t
   if(H){row(en('Kya khelna hai','What to play'),mpSeg([['race','Race'],['free',en('Saath ghoomna','Drive together')]],MP.cfg.mode,k=>{MP.cfg.mode=k;mpRoom()}));const m=el('div','chips');for(const id in MAPS)m.append(Object.assign(btn(MAPS[id].name,id===MP.cfg.map?'sel':'',()=>{MP.cfg.map=id;MP.cfg.time=opt.times[id];MP.cfg.wx=opt.wxs[id]==='badalta'?'saaf':opt.wxs[id];mpRoom()})));row(en('Jagah','Place'),m);
     const tw=el('div','chips ic');for(const[S,k]of[[TIMES,'time'],[WEATHER,'wx']])for(const v in S)if(v!=='badalta'){const x=btn('',v===MP.cfg[k]?'sel':'',()=>{MP.cfg[k]=v;mpRoom()});x.innerHTML=ICON[v];x.setAttribute('aria-label',tx(S[v].name));x.title=tx(S[v].name);tw.append(x)}row(en('Waqt aur mausam','Time and weather'),tw)}
   else row(en('Host ne chuna','The host picked'),el('p','info',(MP.cfg.mode==='race'?'Race':en('Saath ghoomna','Drive together'))+' · '+MAPS[MP.cfg.map].name+' · '+tx(TIMES[MP.cfg.time].name)+' · '+tx(WEATHER[MP.cfg.wx].name)));
+  if(!H){const m=el('div','chips');for(const id in MAPS)m.append(btn(MAPS[id].name,id===MP.cfg.map?'sel':'',()=>{if(id!==MP.cfg.map&&performance.now()>(MP.askAt||0)){MP.askAt=performance.now()+2500;mpDo({t:'want',k:id})}}));row(en('Map ki farmaish karo','Ask for a map'),m)}
   const g=btn(busy?en('Sab ki game khul rahi hai…','Loading for everyone…'):H?MP.ps.length<2?en('Dost ka intezar…','Waiting for friends…'):MP.st==='run'?en('Dobara shuru karo','Start again'):MP.cfg.mode==='race'?en('Race shuru karo','Start the race'):en('Chalo','Drive'):MP.st==='run'?en('Khel chal raha hai, aa jao','Join the game'):en('Host shuru karega…','The host will start…'),'big',()=>{if(H)mpStart();else if(MP.st==='run')mpLoad(MP.cfg)});g.disabled=busy||!H&&MP.st!=='run'||H&&MP.ps.length<2;L.append(g,el('p','safe',en('Dosto ke saath gaari ya bike kharab nahi hoti.','No damage to cars or bikes when you play with friends.')));b.append(L,Rr)}
 // the pause card while playing with friends
-function mpMenu(){const b=$('mpf');b.replaceChildren();const on=!!MP.run;b.hidden=!on;$('stop').classList.toggle('mp',on);$('home').textContent=on?en('Room chhor do','Leave the room'):'Menu';if(!on)return;b.append(el('p','',en('Dosto ki game chalti rahegi.','The game keeps running for your friends.')));for(const p of MP.ps){if(p.s===MP.slot)continue;const r=el('div','pl'),d=el('i'),t=el('div');d.style.background=PAINTS[p.p][2];t.append(el('b','',p.n),el('small','',p.r>=0&&mpP(p.r)?en(mpP(p.r).n+' ke saath','with '+mpP(p.r).n):D[p.c].name));r.append(d,t);if(MP.mode==='free'&&p.on&&p.r<0&&MP.ride<0&&MP.net[p.s])r.append(btn(en('Uske paas jao','Go there'),'',()=>mpGoTo(p.s)));b.append(r)}}
+function mpMenu(){const b=$('mpf');b.replaceChildren();const on=!!MP.run;b.hidden=!on;$('stop').classList.toggle('mp',on);$('mproom').hidden=!on;$('home').textContent=on?en('Room chhor do','Leave the room'):'Menu';if(!on)return;b.append(el('p','',en('Dosto ki game chalti rahegi.','The game keeps running for your friends.')));const F=el('div','fr2'),C=el('div','opt'),M=el('div','opt');b.append(F,C,M);vehicleRow(C);mapRow(M);for(const p of MP.ps){if(p.s===MP.slot)continue;const r=el('div','pl'),d=el('i'),t=el('div');d.style.background=PAINTS[p.p][2];t.append(el('b','',p.n),el('small','',p.r>=0&&mpP(p.r)?en(mpP(p.r).n+' ke saath','with '+mpP(p.r).n):D[p.c].name));r.append(d,t);if(MP.mode==='free'&&p.on&&p.r<0&&MP.ride<0&&MP.net[p.s])r.append(btn(en('Uske paas jao','Go there'),'',()=>mpGoTo(p.s)));F.append(r)}}
+// where to play next: the host takes everybody there, the others can ask for a place
+function mapRow(w){const H=MP.host,t=el('div','ttl'),c=el('div','chips'),sel=H?MP.pick||MAP.id:MAP.id;t.append(el('span','',H?en('Map badlo','Change the map'):en('Map ki farmaish karo','Ask for a map')));if(H&&MP.pick&&MP.pick!==MAP.id)t.append(btn(en('Sab '+MAPS[MP.pick].name+' chalo','Take everyone to '+MAPS[MP.pick].name),'goal',()=>{const id=MP.pick;MP.pick=null;Object.assign(MP.cfg,{map:id,time:opt.times[id],wx:opt.wxs[id]==='badalta'?'saaf':opt.wxs[id],mode:MP.mode});MP.menu=false;mpStart()}));
+  for(const id in MAPS)c.append(btn(MAPS[id].name,id===sel?'sel':'',()=>{if(H){MP.pick=id;mapRow(w)}else if(id!==MAP.id&&performance.now()>(MP.askAt||0)){MP.askAt=performance.now()+2500;mpDo({t:'want',k:id})}}));w.replaceChildren(t,c);c.querySelector('.sel')?.scrollIntoView({block:'nearest',inline:'center'})}
 function mpHash(){const m=location.hash.match(/^#r=([A-Za-z0-9]{5})/);if(!m)return;history.replaceState(null,'',location.pathname+location.search);if(!MP.on)mpOpen(m[1].toUpperCase())}
 addEventListener('hashchange',()=>{if(booted)mpHash()});

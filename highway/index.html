@@ -186,8 +186,8 @@ table{width:100%;margin-top:8px;border-collapse:collapse;font-size:15px;font-var
   <div class="opt"><span>Gear</span><div class="seg" id="boxes" role="group" aria-label="Gear"></div></div></div></section>
 <p id="toast" role="status" hidden></p>
 <section class="card" id="mp" hidden><div class="hd"><h2 id="mph"></h2><button id="mps" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/></svg></button><button id="mpx"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><div id="mpb"></div></section>
-<section class="card" id="stop" hidden><h2 data-t="Ruk gaye"></h2><p class="kb" data-t="Arrow keys chalao, Space handbrake, H horn, C camera, R sheesha, Q/E gear"></p><p class="turn" data-t="Phone ko sideways karo, zyada maza aayega."></p><div class="opt"><span data-t="Waqt"></span><div class="seg ic" id="times2" role="group" data-a="Waqt"></div></div><div class="opt"><span data-t="Mausam"></span><div class="seg ic" id="wx2" role="group" data-a="Mausam"></div></div><div id="mpf" hidden></div><button class="big" id="cont" data-t="Jaari rakho"></button><div class="two"><button id="svb" data-t="Save karo"></button><button id="redo" data-t="Dobara shuru"></button><button id="stset">Settings</button><button id="home">Menu</button></div></section>
-<section class="card" id="end" hidden><div><h2 id="head"></h2><p><span id="bestT"></span> <span id="rec" hidden data-t="Naya record!"></span></p><p class="prz"><span data-t="Inaam"></span> <b id="prize" class="cash"></b></p><button class="big" id="again" data-t="Dobara race"></button><div class="two"><button id="home2" data-t="Gaari badlo"></button></div></div><table><tbody id="table"></tbody></table></section>
+<section class="card" id="stop" hidden><h2 data-t="Ruk gaye"></h2><p class="kb" data-t="Arrow keys chalao, Space handbrake, H horn, C camera, R sheesha, Q/E gear"></p><p class="turn" data-t="Phone ko sideways karo, zyada maza aayega."></p><div class="opt"><span data-t="Waqt"></span><div class="seg ic" id="times2" role="group" data-a="Waqt"></div></div><div class="opt"><span data-t="Mausam"></span><div class="seg ic" id="wx2" role="group" data-a="Mausam"></div></div><div id="mpf" hidden></div><button class="big" id="cont" data-t="Jaari rakho"></button><div class="two"><button id="svb" data-t="Save karo"></button><button id="redo" data-t="Dobara shuru"></button><button id="stset">Settings</button><button id="mproom" hidden>Room</button><button id="home">Menu</button></div></section>
+<section class="card" id="end" hidden><div><h2 id="head"></h2><p><span id="bestT"></span> <span id="rec" hidden data-t="Naya record!"></span></p><p class="prz"><span data-t="Inaam"></span> <b id="prize" class="cash"></b></p><button class="big" id="again" data-t="Dobara race"></button><div class="two"><button id="home2" data-t="Gaari badlo"></button></div></div><table><tbody id="table"></tbody></table><div id="mpw" hidden></div></section>
 
 <section class="card" id="wreck" hidden><h2 data-t="Gaari phat gayi!"></h2><p data-t="Zor ki takkar thi. Ab kya karna hai?"></p><button class="big" id="wre" data-t="Dobara shuru"></button><div class="two"><button id="wfix"></button><button id="whome">Menu</button></div></section>
 
@@ -199,14 +199,16 @@ table{width:100%;margin-top:8px;border-collapse:collapse;font-size:15px;font-var
 .room{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:16px;align-items:start}.code5{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:16px;background:var(--ink);color:#1b1410}.code5 small{display:none}.code5 b{flex:1;font:400 34px/1 Lalezar,sans-serif;letter-spacing:.06em;padding-top:5px;user-select:text;-webkit-user-select:text}.code5 .go{padding:0 14px}
 .who{margin-top:9px;display:grid;gap:5px}.pl{display:flex;align-items:center;gap:9px;min-height:42px;padding:3px 11px;border-radius:12px;background:rgba(255,255,255,.09)}.pl.no{background:none;border:1.5px dashed rgba(255,255,255,.22);min-height:32px;color:var(--soft)}.pl i{width:15px;height:15px;border-radius:50%;border:1.5px solid #fff;flex:none}.pl div{flex:1;min-width:0}.pl b,.pl small{display:block;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl b{font-size:15.5px}.pl small{font-size:13px;color:var(--soft)}.pl em{font-style:normal;font-size:12.5px;color:var(--soft);white-space:nowrap}.pl button{height:38px;padding:0 13px;border-radius:12px;background:rgba(255,255,255,.17);font-weight:700;font-size:14px}
 .rt{display:grid;gap:9px}.rt .seg{grid-auto-columns:auto;justify-content:stretch;width:100%}.rt .seg button{height:40px;padding:0 9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14.5px}.own{display:flex;align-items:center;gap:8px}.own .seg{width:auto;flex:none;grid-auto-columns:auto}#setcar .own .seg button{padding:0 14px}#setcar .own .nm{background:rgba(255,255,255,.08);border-radius:14px}#setcar .own .nm h2{font-size:22px}.own .nm{flex:1;min-width:0;gap:2px}.own .nm div{min-width:0}.own .nm h2{font-size:20px;text-shadow:none;overflow:hidden;text-overflow:ellipsis;padding-top:3px}.own .nm button{width:42px;height:40px;font-size:16px}.dot{width:40px;height:40px;border-radius:50%;border:2.5px solid #fff;flex:none}
-#mp .chips{margin:0;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;border-radius:20px}#mp .chips::-webkit-scrollbar{display:none}#mp .chips button{flex:none;height:40px;padding:0 13px;border-radius:20px;background:rgba(255,255,255,.14);border:0;color:var(--ink);font-weight:600;font-size:14.5px;touch-action:pan-x}#mp .chips .sel{background:var(--ink);color:#1b1410}#mp .chips.ic button{padding:0 9px}#mp .chips svg{width:22px;height:22px}#mp .chips svg [fill=currentColor]{fill:currentColor}.lt .big{margin-top:10px}.safe{font-size:13px!important;text-align:center;margin:8px 0 0!important}#mp .info{color:var(--ink);font-weight:600;margin:0}
+:is(#mp,#mpf,#mpw) .chips{margin:0;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;border-radius:20px}:is(#mp,#mpf,#mpw) .chips::-webkit-scrollbar{display:none}:is(#mp,#mpf,#mpw) .chips button{flex:none;height:40px;padding:0 13px;border-radius:20px;background:rgba(255,255,255,.14);border:0;color:var(--ink);font-weight:600;font-size:14.5px;touch-action:pan-x}:is(#mp,#mpf,#mpw) .chips .sel{background:var(--ink);color:#1b1410}:is(#mp,#mpf,#mpw) .chips.ic button{padding:0 9px}:is(#mp,#mpf,#mpw) .chips svg{width:22px;height:22px}:is(#mp,#mpf,#mpw) .chips svg [fill=currentColor]{fill:currentColor}.lt .big{margin-top:10px}.safe{font-size:13px!important;text-align:center;margin:8px 0 0!important}#mp .info{color:var(--ink);font-weight:600;margin:0}
 #mpt{position:absolute;inset:0;overflow:hidden}.nt{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;padding:3px 9px 3px 7px;border-radius:12px;background:rgba(10,14,16,.72);font-size:13.5px;line-height:1.2;white-space:nowrap;border-left:4px solid var(--c);will-change:transform}.nt small{font-size:12px;color:var(--soft);font-variant-numeric:tabular-nums}.nt small:empty{display:none}.nt em{position:absolute;left:50%;bottom:calc(100% + 5px);translate:-50% 0;padding:5px 11px;border-radius:13px;background:var(--ink);color:#1b1410;font-style:normal;font-weight:600;font-size:15px;max-width:240px;overflow:hidden;text-overflow:ellipsis}
 #mpl{position:absolute;left:calc(var(--l) + clamp(88px,28vh,128px) + 12px);bottom:calc(var(--b) + 100px);width:min(300px,34vw);display:flex;flex-direction:column;gap:3px;align-items:flex-start}#mpl p{margin:0;padding:3px 10px;border-radius:11px;background:rgba(10,14,16,.60);font-size:14.5px;line-height:1.25;font-weight:500;overflow-wrap:anywhere}
 #mpsit{position:absolute;left:50%;translate:-50% 0;bottom:calc(var(--b) + 74px);height:48px;padding:0 20px;border-radius:24px;background:linear-gradient(#2f93c9,#125a86);color:#fff;font-weight:700;font-size:17px;box-shadow:0 0 0 2.5px rgba(255,255,255,.8),0 6px 18px rgba(0,0,0,.45);white-space:nowrap}#mpsit.out{background:linear-gradient(#ee3d43,#b8141e)}
 #mpq{position:absolute;left:50%;translate:-50% 0;top:calc(var(--t) + 54px);width:min(500px,calc(100% - 32px));padding:11px;border-radius:18px;background:rgba(12,18,21,.92);pointer-events:auto;z-index:3}.qs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.qs button{min-height:42px;padding:3px 6px;border-radius:12px;background:rgba(255,255,255,.15);font-weight:600;font-size:14px;line-height:1.15}.qs button:active{background:var(--ink);color:#1b1410}
 #hud.mp.free #mir,#hud.mp:not(.free) #phn{display:none}#hud.rider :is(#zone,#arrows,#gas,#brk,#hb,#gears,#ign,#dial){display:none!important}#hud.rider #hrn{bottom:var(--b);right:var(--r)}
-#stop.mp>.opt,#stop.mp #svb,#stop.mp #redo,#stop.mp .kb{display:none}#stop.mp .two{grid-template-columns:1fr 1fr}#sets{z-index:5}#sets.pal .solo{display:none}#mpf{display:grid;gap:6px;margin-top:10px}
-@media(orientation:portrait){#stop .seg.ic button span{display:none}#setcar .own{flex-wrap:wrap}#setcar .own .seg{flex:1}#setcar .own .nm{order:3;flex:0 0 100%}#stop .two{grid-template-columns:1fr 1fr}.sides,.room{grid-template-columns:minmax(0,1fr)}#mp{left:12px;right:12px;width:auto;max-height:calc(100% - 24px)}#mpl{left:var(--l);bottom:auto;top:calc(var(--t) + 262px);width:62vw}#mpsit{bottom:calc(var(--b) + 304px)}.qs{grid-template-columns:repeat(2,minmax(0,1fr))}#mpq{top:calc(var(--t) + 112px)}#tr:has(#mpc:not([hidden])) button{width:43px}}
+#stop.mp>.opt,#stop.mp #svb,#stop.mp #redo,#stop.mp .kb{display:none}#stop.mp .two{grid-template-columns:repeat(3,minmax(0,1fr))}#mpf .fr2{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px}#mpf .opt,#mpw .opt{margin-top:0}:is(#mpf,#mpw) .own .seg button{padding:0 14px}:is(#mpf,#mpw) .own .nm{background:rgba(255,255,255,.08);border-radius:14px}#mpw{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:8px 18px}#mpw[hidden]{display:none}.ttl{display:flex;align-items:center;gap:10px;min-height:20px}.ttl span{flex:1}.ttl .goal{height:34px;padding:0 14px;border-radius:12px;background:var(--red);color:#fff;font-weight:700;font-size:14px;white-space:nowrap}#sets{z-index:5}#sets.pal .solo{display:none}#mpf{display:grid;gap:6px;margin-top:10px}
+@media(orientation:landscape){#mpw .own{gap:5px}#mpw .own .seg button{padding:0 9px;font-size:13.5px}#mpw .own .nm{gap:0}#mpw .own .nm button{width:34px}#mpw .own .nm h2{font-size:17px}#mpw .dot{width:34px;height:34px}}
+@media(max-height:400px) and (orientation:landscape){#stop.mp #mpf>p{display:none}#stop.mp h2{font-size:26px}#stop.mp #mpf{gap:3px;margin-top:3px}#mpf .pl{min-height:34px;padding:1px 10px}#stop.mp .big{min-height:42px;font-size:23px;margin-top:7px}#stop.mp .two{margin-top:8px}#stop.mp .two button{min-height:38px}}
+@media(orientation:portrait){#stop .seg.ic button span{display:none}:is(#mpf,#mpw) .own{flex-wrap:wrap}:is(#mpf,#mpw) .own .seg{flex:1}:is(#mpf,#mpw) .own .nm{order:3;flex:0 0 100%}#stop.mp .turn{display:none}#setcar .own{flex-wrap:wrap}#setcar .own .seg{flex:1}#setcar .own .nm{order:3;flex:0 0 100%}#stop .two{grid-template-columns:1fr 1fr}.sides,.room{grid-template-columns:minmax(0,1fr)}#mp{left:12px;right:12px;width:auto;max-height:calc(100% - 24px)}#mpl{left:var(--l);bottom:auto;top:calc(var(--t) + 262px);width:62vw}#mpsit{bottom:calc(var(--b) + 304px)}.qs{grid-template-columns:repeat(2,minmax(0,1fr))}#mpq{top:calc(var(--t) + 112px)}#tr:has(#mpc:not([hidden])) button{width:43px}}
 @media(max-height:400px) and (orientation:landscape){#mp{padding:8px 14px 10px}#mp .hd{margin-bottom:4px}#mp .hd h2{font-size:24px}#mpx,#mps{width:38px;height:38px}.gate .one label{grid-template-columns:auto 1fr;align-items:center}.sides{margin-top:9px}.sides>div{padding:9px 12px 11px}.pl{min-height:36px}.pl.no{min-height:26px}.rt{gap:6px}.rt .opt{gap:2px}.rt .opt>span{font-size:12.5px}.lt .big{min-height:44px;font-size:22px;margin-top:8px}.code5 b{font-size:29px}.code5 .go{height:42px!important}}
 @media(max-height:330px) and (orientation:landscape){.big.pal{min-height:38px;font-size:19px}#mpl{bottom:calc(var(--b) + 82px)}#mpsit{bottom:calc(var(--b) + 60px);height:42px}}
 </style>
@@ -234,32 +236,32 @@ table{width:100%;margin-top:8px;border-collapse:collapse;font-size:15px;font-var
 <div id="ping" hidden><div><b id="pn"></b><small id="pf"></small></div><button id="py" data-t="Chalo"></button><button id="pno" data-a="Nahi">✕</button></div>
 <div id="ph" hidden role="dialog" data-a="Mobile"><div id="phf"><div id="phs"><button id="phk" data-a="Wapas"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="phc"></span><span id="pht"></span><span class="cash"></span><button id="phx" data-a="Band karo"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><div id="phb"></div></div></div>
 
-<script src="gl.js?v=12271545"></script>
-<script src="lang.js?v=12271545"></script>
-<script src="art.js?v=12271545"></script>
-<script src="world.js?v=12271545"></script>
-<script src="japan.js?v=12271545"></script>
-<script src="places.js?v=12271545"></script>
-<script src="places2.js?v=12271545"></script>
-<script src="places3.js?v=12271545"></script>
-<script src="kit.js?v=12271545"></script>
-<script src="cars.js?v=12271545"></script>
-<script src="cabin.js?v=12271545"></script>
-<script src="cars2.js?v=12271545"></script>
-<script src="bikes.js?v=12271545"></script>
-<script src="cockpit.js?v=12271545"></script>
-<script src="keys.js?v=12271545"></script>
-<script src="shaders.js?v=12271545"></script>
-<script src="render.js?v=12271545"></script>
-<script src="fx.js?v=12271545"></script>
-<script src="life.js?v=12271545"></script>
-<script src="people.js?v=12271545"></script>
-<script src="talk.js?v=12271545"></script>
-<script src="street.js?v=12271545"></script>
-<script src="board.js?v=12271545"></script>
-<script src="alive.js?v=12271545"></script>
-<script src="net.js?v=12271545"></script>
-<script src="friends.js?v=12271545"></script>
-<script src="game.js?v=12271545"></script>
+<script src="gl.js?v=12271600"></script>
+<script src="lang.js?v=12271600"></script>
+<script src="art.js?v=12271600"></script>
+<script src="world.js?v=12271600"></script>
+<script src="japan.js?v=12271600"></script>
+<script src="places.js?v=12271600"></script>
+<script src="places2.js?v=12271600"></script>
+<script src="places3.js?v=12271600"></script>
+<script src="kit.js?v=12271600"></script>
+<script src="cars.js?v=12271600"></script>
+<script src="cabin.js?v=12271600"></script>
+<script src="cars2.js?v=12271600"></script>
+<script src="bikes.js?v=12271600"></script>
+<script src="cockpit.js?v=12271600"></script>
+<script src="keys.js?v=12271600"></script>
+<script src="shaders.js?v=12271600"></script>
+<script src="render.js?v=12271600"></script>
+<script src="fx.js?v=12271600"></script>
+<script src="life.js?v=12271600"></script>
+<script src="people.js?v=12271600"></script>
+<script src="talk.js?v=12271600"></script>
+<script src="street.js?v=12271600"></script>
+<script src="board.js?v=12271600"></script>
+<script src="alive.js?v=12271600"></script>
+<script src="net.js?v=12271600"></script>
+<script src="friends.js?v=12271600"></script>
+<script src="game.js?v=12271600"></script>
 </body>
 </html>
