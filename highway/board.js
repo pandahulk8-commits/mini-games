@@ -40,13 +40,13 @@ function railAt(s,sd){s=mod(s,T.len);if(inside(s,TUN,0))return false;const p=s/T
 const waitD=s=>trip.side*(railAt(s,trip.side)?6.62:7.35),guestAt=()=>at(trip.from,waitD(trip.from),.16).o;
 // is the vehicle standing where someone can get in or out?
 function atStop(goal){const g=gapTo(goal,me.s)*heading;if(abs(g)>8.5)return g>0?'on':'back';return trip.side*(7.2-0)-me.d>0===trip.side>0&&abs(trip.side*7.2-me.d)<6.6?'ok':'side'}
-function startBoard(dir){const B=flatB(),bike=!!me.car.bike,i=max(0,who(trip.name)),c=folk()[i],A=ACT;Object.assign(A,{on:1,dir,t:0,who:i,bike,door:0,helm:0,k:0,said:0,ph:0});
-  let g=toL(B,guestAt()),sd=bike?(sign(g[0])||-1):-1;A.sd=sd;A.K=bike?bikeSteps(BK[me.id],sd,c):carSteps(doorOf(me.id),sd);A.end=A.K.at(-1)[0];if(bike)helmetFor(i);
+function startBoard(dir,o){const B=flatB(),bike=!!me.car.bike,i=o?o.i:max(0,who(trip.name)),c=folk()[i],A=ACT;Object.assign(A,{on:1,dir,t:0,who:i,bike,door:0,helm:0,k:0,said:0,ph:0,mp:o?o.mp:0});
+  let g=toL(B,o?o.p:guestAt()),sd=bike?(sign(g[0])||-1):-1;A.sd=sd;A.K=bike?bikeSteps(BK[me.id],sd,c):carSteps(doorOf(me.id),sd);A.end=A.K.at(-1)[0];if(bike)helmetFor(i);
   const k0=A.K[0],goal=[k0[1],0,k0[3]],L=me.car.len/2,w=bike?.62:doorOf(me.id).xo+.55,pts=[g];if(g[0]*sd<w-.1&&sign(g[0])!==sd){const zf=dir>0?L+.75:-(L+.85);if(abs(g[2])<L+.5||g[2]*zf<0)pts.push([-sd*(w+.1),0,zf]);pts.push([sd*w,0,zf])}pts.push(goal);if(dir<0)pts.reverse();
   A.path=pts;A.len=0;for(let j=1;j<pts.length;j++)A.len+=hypot(pts[j][0]-pts[j-1][0],pts[j][2]-pts[j-1][2]);A.v=clamp(A.len/2.2,1.7,3.1);A.way=0;A.phase=dir>0?(A.len>.3?'walk':'do'):'do';if(dir<0)A.t=A.end;A.B=B}
-const actOff=()=>{ACT.on=0;ACT.door=0;ACT.k=0};
-const holdStill=()=>ACT.on&&trip&&(trip.state==='in'||trip.state==='out');
-function actStep(dt){const A=ACT;if(!A.on)return false;if(!trip||me.wreck||!free){actOff();return false}
+const actOff=()=>{ACT.on=0;ACT.mp=0;ACT.door=0;ACT.k=0};
+const holdStill=()=>ACT.on&&(ACT.mp||trip)&&(ACT.mp||trip.state==='in'||trip.state==='out');
+function actStep(dt){const A=ACT;if(!A.on)return false;if(!trip&&!ACT.mp||me.wreck||!free){actOff();return false}
   A.cam+=dt;const B=A.B=flatB();
   if(A.phase==='walk'){A.way+=A.v*dt;if(A.way>=A.len){A.phase='do';A.t=0}}
   else{const t0=A.t;A.t=clamp(A.t+dt*A.dir,0,A.end);const K=A.K,on=(t)=>A.dir>0?t0<t&&A.t>=t:t0>t&&A.t<=t;
@@ -63,8 +63,9 @@ function helmetFor(i){const k=MAP.id+i;if(PROP['~h']&&PROP['~h'].key===k)return;
 
 // ---------- somebody beside you in the car, and you behind the wheel when the door is open ----------
 const seatPose=t=>{const p=[...PZ.sitIn],s=bubT>0&&trip?1:0;ACT.hy=(ACT.hy||0)+((s?.62:.10*sin(t*.31))-(ACT.hy||0))*.06;p[14]=ACT.hy;p[7]=clamp(-(me.w||0)*me.v*.006,-.10,.10);p[6]-=clamp((me.a||0)*.008,-.06,.06);if(s){p[9]+=.18+.16*sin(t*5.1);p[13]+=.25+.2*sin(t*4.3)}return p};
-function seatFor(){const i=max(0,who(trip.name)),k=MAP.id+i;if(!SEAT||SEAT.key!==k){const kl=ledger;ledger=null;SEAT=new Copies(folkMesh(folk()[i],i),2,5,1);SEAT.key=k;ledger=kl}return SEAT}
-function poseSeat(P){if(!trip||!free||trip.state!=='ride'||me.car.bike||!CABIN.cur||CABIN.cur.bike){if(SEAT)SEAT.clear();return}const I=doorOf(me.id),S=seatFor(),B=carBasis(P),w=[0,1,2].map(i=>B.o[i]-B.Q[i]*I.ex+B.U[i]*I.hip+B.F[i]*I.zs);PU.set(seatPose(T0),0);S.clear();S.push([w[0],w[1]-.90,w[2],me.psi,2,1,lampAt(...w),.5]);S.send()}
+function seatFor(i){const k=MAP.id+i;if(!SEAT||SEAT.key!==k){const kl=ledger;ledger=null;SEAT=new Copies(folkMesh(folk()[i],i),2,5,1);SEAT.key=k;ledger=kl}return SEAT}
+// riding with a friend you see them at the wheel; driving, you see whoever rides with you
+function poseSeat(P){const rd=mpRiding(),i=rd?MP.ride:sitter();if(i<0||me.car.bike||!CABIN.cur||CABIN.cur.bike){if(SEAT)SEAT.clear();return}const I=doorOf(me.id),S=seatFor(i),B=carBasis(P),sx=rd?1:-1,w=[0,1,2].map(i=>B.o[i]+B.Q[i]*I.ex*sx+B.U[i]*I.hip+B.F[i]*I.zs);{const p=seatPose(T0);if(rd){p[8]=p[9]=.74;p[12]=p[13]=.52;p[10]=p[11]=.02;p[14]=-.10;p[8]+=me.st*.16;p[9]-=me.st*.16}PU.set(p,0)}S.clear();S.push([w[0],w[1]-.90,w[2],me.psi,2,1,lampAt(...w),.5]);S.send()}
 
 // ---------- the camera while someone gets in or out ----------
 function boardView(dt){const A=ACT,want=holdStill()&&!(A.dir>0&&A.phase==='do'&&A.t>A.end-.12)?1:0;A.k=clamp(A.k+(want?dt/.55:-dt/.45));return A.k>0}

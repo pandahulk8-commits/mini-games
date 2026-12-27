@@ -332,7 +332,7 @@ function makeCabin(id){
 }
 // where the driver's eyes are, and which way they look
 function driverEye(P,fov0){
-  if(CABIN.cur.bike)return saddleEye(P);const{m,I}=CABIN.cur,L=CABIN.look,B=carBasis(P),tall=m.eye[1]-m.yb,e=[m.eye[0]+CABIN.head[0],m.eye[1]+I_up(I),m.eye[2]+CABIN.head[1]],yaw=L.yaw+me.st*.10*min(1,me.v/6),pitch=L.pitch-.205,cy=cos(yaw),sy=sin(yaw),cp=cos(pitch),sp=sin(pitch);
+  if(CABIN.cur.bike)return saddleEye(P);const{m,I}=CABIN.cur,L=CABIN.look,B=carBasis(P),tall=m.eye[1]-m.yb,e=[(mpRiding()&&!(ACT.on&&ACT.k>0)?-1:1)*m.eye[0]+CABIN.head[0],m.eye[1]+I_up(I),m.eye[2]+CABIN.head[1]],yaw=L.yaw+me.st*.10*min(1,me.v/6),pitch=L.pitch-.205,cy=cos(yaw),sy=sin(yaw),cp=cos(pitch),sp=sin(pitch);
   const E=[0,1,2].map(i=>B.o[i]+B.Q[i]*e[0]+B.U[i]*e[1]+B.F[i]*e[2]),f=[0,1,2].map(i=>(B.F[i]*cy+B.Q[i]*sy)*cp+B.U[i]*sp),r=[0,1,2].map(i=>B.Q[i]*cy-B.F[i]*sy),r0=V3.norm(V3.cross(f,[0,1,0])),u0=V3.cross(r0,f);
   return{e:E,f:V3.norm(f),roll:atan2(V3.dot(r,u0),V3.dot(r,r0))};
 }
@@ -343,7 +343,7 @@ function poseCabin(P,dt){
   if(CABIN.cur.bike)return poseSaddle(P,dt);
   const C=CABIN.cur,{m,I}=C,B=carBasis(P),lamp=min(1,lampAt(P.p[0],P.p[1]+1,P.p[2])),open=1-tunF(P.sd),tail=[0,0,0,0,mod(me.s-TUN[0],9)/9,0,open,lamp,...P.side,0,0];
   const W=p=>[0,1,2].map(i=>B.o[i]+B.Q[i]*p[0]+B.U[i]*p[1]+B.F[i]*p[2]),V=v=>[0,1,2].map(i=>B.Q[i]*v[0]+B.U[i]*v[1]+B.F[i]*v[2]);
-  const put=(c,F,sx=1,sy=1,sz=1,k)=>{c.push([...row(V(F.r).map(v=>v*sx),V(F.u).map(v=>v*sy),V(F.f).map(v=>v*sz),W(F.o)),...(k||[0,0,0,0]),...tail.slice(4)])},id=CO3([0,0,0]),pt=PAINTS[opt.paint];
+  const put=(c,F,sx=1,sy=1,sz=1,k)=>{c.push([...row(V(F.r).map(v=>v*sx),V(F.u).map(v=>v*sy),V(F.f).map(v=>v*sz),W(F.o)),...(k||[0,0,0,0]),...tail.slice(4)])},id=CO3([0,0,0]),pt=minePaint();
   for(const k of PARTS)C[k]&&C[k].clear();
   put(C.room,id);C.nose.push([...row(B.Q,B.U,B.F,B.o),...pt[1],pt[3],0,TM.lamp>0?1:0,open,lamp,...P.side,11,0]);put(C.glass,id);
   // steering: about a third of a turn at walking pace, much less when fast

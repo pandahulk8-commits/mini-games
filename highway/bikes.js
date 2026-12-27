@@ -289,10 +289,10 @@ function leanPose(P,q,mine){
   P.steer=mine?mode==='menu'?(peek?me.st*.30:.42):me.st*.40*clamp(1-me.v/20,.07,1):clamp(P.steer,-.12,.12)*clamp(1.2-q.v/20,.1,1);return P}
 function putBike(P,view,dist){
   const{q,F,Q,U,p}=P,C=q.car,b=BK[q.id],W=P.mine&&me.wreck,open=1-(P.open??tunF(P.sd)),lamp=min(1,lampAt(p[0],p[1]+1,p[2])),on=TM.lamp>0||open<.6?1:0,brake=P.mine?(me.auto?0:max(me.brake,me.hand*.6)):q.brake||0,blink=P.mine?-1-(me.burn||0):sin(T0*9)>0?q.stop>0?1:q.turn>0?2:q.turn<0?3:0:0;
-  const cp=cos(P.pitch),sp=sin(P.pitch),cr=cos(P.roll),sr=sin(P.roll),Q2=comb(Q,cr,U,-sr),U1=comb(U,cr,Q,sr),F2=comb(F,cp,U1,sp),U2=comb(U1,cp,F,-sp),o=V3.add(p,U,P.lift),pt=P.mine?PAINTS[opt.paint]:null,col=pt?pt[1]:q.paint,fl=pt?pt[3]:q.flake,near=dist<[13,24,60][tier]||P.mine,inside=P.mine&&view===2,ride=inside&&inCar();
+  const cp=cos(P.pitch),sp=sin(P.pitch),cr=cos(P.roll),sr=sin(P.roll),Q2=comb(Q,cr,U,-sr),U1=comb(U,cr,Q,sr),F2=comb(F,cp,U1,sp),U2=comb(U1,cp,F,-sp),o=V3.add(p,U,P.lift),pt=P.mine?minePaint():null,col=pt?pt[1]:q.paint,fl=pt?pt[3]:q.flake,near=dist<[13,24,60][tier]||P.mine,inside=P.mine&&view===2,ride=inside&&inCar();
   const put=(id,X,Y,Z,O,show,bl=blink)=>{const f=FLEET[id]||needCar(id),v=v=>[0,1,2].map(i=>Q2[i]*v[0]+U2[i]*v[1]+F2[i]*v[2]),d=[...row(v(X),v(Y),v(Z),V3.add(o,v(O))),...col,fl,brake,(P.mine&&!me.key?0:max(.34,on*(.55+.45*min(1,TM.lamp+.4)))),open,lamp,...P.side,q.plate||0,bl];if(near){f.b.push(d);if(show)f.hi.push(d)}else f.a.push(d)};
   const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],O=[0,0,0],T_=steerB(b,P.steer);put(q.id,X,Y,Z,O,!inside||ride);put(q.id+'_f',T_.v(X),T_.v(Y),T_.v(Z),T_.p(O),!inside||ride,ride?0:blink);
-  const empty=P.mine&&(W||parkedUp());if(!empty){put(q.id+'_r',X,Y,Z,O,!inside,0);if(P.mine&&trip&&free&&(trip.state==='ride'))put(pillion(max(0,who(trip.name))),X,Y,Z,O,!inside,0)}else if(!W)put('bikestand',X,Y,Z,O,true);
+  const empty=P.mine&&(W||parkedUp());if(!empty){put(q.id+'_r',X,Y,Z,O,!inside,0);const s2=P.mine?sitter():q.rid??-1;if(s2>=0)put(pillion(s2,q.id),X,Y,Z,O,!inside,0)}else if(!W)put('bikestand',X,Y,Z,O,true);
   // wheels: they roll, and the front one turns with the bars
   const wl=FLEET.wheels[C.rim],mv=v=>[0,1,2].map(i=>Q[i]*v[0]+U[i]*v[1]+F[i]*v[2]),a=q.spin||0,ca=cos(a),sa=sin(a);
   if(W)for(const k of W.wheels){const cy=cos(k.y),sy=sin(k.y),x=[cy,0,sy],z=[sy,0,-cy],c=cos(k.a),s=sin(k.a),h=k.h,r=[...row(x.map(v=>v*h[4]),comb([0,1,0],c*h[3],z,-s*h[3]),comb([0,1,0],s*h[3],z,c*h[3]),k.p),open,lamp,...P.side];wl.b.push(r);wl.hi.push(r)}

@@ -213,7 +213,7 @@ const B_=c=>c.bd;
 function folkProps(){const kl=ledger;const mk=(name,mesh,cap,far)=>{const c=new Copies(mesh,2,5,cap);c.far=far;c.stretch=()=>{if(c.n)c.range(0,c.n)};PROP[name]=c};
   folk().forEach((c,i)=>{mk('~n'+i,folkMesh(c,i,{hue:1}),24,60);mk('~f'+i,folkMesh(c,i,{hue:1,lo:1}),40,170);if(i<6)mk('~g'+i,folkMesh(c,i),2,320)});mk('~r',folkMesh({...RIDER},7),2,320);{const i=folk()[6].f?7:6;mk('~d',folkMesh(folk()[i],i),2,60)}if(brollyDraw){const G=new Geo();brollyDraw(G);mk('wbrolly',G.build(),70,170)}ledger=kl}
 // the passenger sitting behind you, built when they get on
-const pillion=i=>{const b=me.id,k=b+'_p_'+MAP.id+i;if(!D[k])car(k,{traffic:1,mesh:lo=>folkMesh(folk()[i],i,{lo,car:1,sit:{...BK[b],id:b}}),hubs:[],len:2,wid:.8,arch:[99,99,0,0],inner:9});return k};
+const pillion=(i,b=me.id)=>{const k=b+'_p_'+MAP.id+i;if(!D[k])car(k,{traffic:1,mesh:lo=>folkMesh(folk()[i],i,{lo,car:1,sit:{...BK[b],id:b}}),hubs:[],len:2,wid:.8,arch:[99,99,0,0],inner:9});return k};
 
 // ---------- a small portrait for the speech bubble ----------
 function portrait(cv_,c,mood=1){const s=cv_.width=cv_.height=168,g=cv_.getContext('2d'),X=x=>s*.5+x*s,Y=y=>s*.47+y*s,hr=c.hr[1],hd=c.hd?.[0],hc=c.hd?.[1];

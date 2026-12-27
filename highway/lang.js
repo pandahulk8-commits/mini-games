@@ -18,6 +18,7 @@ const EN={
   'Dobara race':'Race again','Gaari badlo':'Change car','Ruk gaye':'Paused','Jaari rakho':'Carry on','Dobara shuru':'Start again',
   'Arrow keys chalao, Space handbrake, H horn, C camera, R sheesha, Q/E gear':'Arrow keys to drive, Space handbrake, H horn, C camera, R mirror, Q/E gears','Phone ko sideways karo, zyada maza aayega.':'Turn your phone sideways for a better view.',
   'Waqt':'Time','Mausam':'Weather','Zubaan':'Language','Race kitni mushkil':'Race difficulty','Speed':'Speed','Taqat':'Power','Grip':'Grip',
+  'Dosto ke saath khelo':'Play with friends','Baat karo':'Chat',
   'Race lagao':'Start race','Bas gaari chalao':'Just drive','Andar dekho':'See inside','Wapas':'Back','Ungli phero, chaaron taraf dekho':'Drag to look around',
   'Chhoti screen':'Exit full screen','Full screen':'Full screen','Gaari ka rang':'Car colour','Jagah':'Place','Pichli gaari':'Previous car','Agli gaari':'Next car','Band karo':'Close',
   'Camera badlo':'Change camera','Peeche dekhne wala sheesha':'Rear-view mirror','Rok do':'Pause','Gear upar':'Gear up','Gear neeche':'Gear down','Baayein':'Left','Daayein':'Right','Speed aur gear. Dabao to gear khud badlo.':'Speed and gear. Tap to change gears yourself.','Awaaz band karo':'Turn sound off','Awaaz chalao':'Turn sound on','Race ka manzar':'Race view',
