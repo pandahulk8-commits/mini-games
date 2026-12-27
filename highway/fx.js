@@ -33,7 +33,7 @@ function spray(list,dt){ // which wheels throw what, this frame
 }
 const hits=[];
 function runParts(dt){
-  if(!R.pt)return;const a=R.pt[R.pi],b=R.pt[1-R.pi],u=use('sim');gl.uniform4fv(u.uE,EM.e);gl.uniform4fv(u.uF,EM.f);gl.uniform4f(u.uT,R.t%60,min(dt,.05),EM.n,0);
+  if(!R.pt)return;const a=R.pt[R.pi],b=R.pt[1-R.pi],u=use('sim');gl.uniform4fv(u.uE,EM.e);gl.uniform4fv(u.uF,EM.f);gl.uniform4f(u.uT,R.t%60,min(dt,.05),EM.n,0);gl.uniform2f(u.uSh,...(R.psh||[0,0]));R.psh=null;
   gl.bindVertexArray(a.step);gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK,b.tf);gl.enable(gl.RASTERIZER_DISCARD);gl.beginTransformFeedback(gl.POINTS);gl.drawArrays(gl.POINTS,0,PN[tier]>R.pn?R.pn:PN[tier]);gl.endTransformFeedback();gl.disable(gl.RASTERIZER_DISCARD);gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK,null);gl.bindVertexArray(null);R.pi=1-R.pi;
 }
 function drawParts(V,fx){

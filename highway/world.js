@@ -5,7 +5,20 @@ const HALF=6.4,RAIL=6.95,WALL=9.1,CHUNKS=56;
 let START=.62,MAP=null,PLACES=[],TUN,BR; // MAP = the place you are in; tunnel and bridge in metres
 const dent=(t,c,w,a)=>{const d=wrapA(t-c)/w;return a*exp(-d*d)};
 const oval=t=>{const c=cos(t)/790,s=sin(t)/500;return 1/sqrt(c*c+s*s)};
-const radius=t=>MAP.radius(t),roadY=t=>MAP.roadY(t),zone=s=>MAP.zone(s),hill=(s,e)=>MAP.hill(s,e),bank=(s,e)=>MAP.bank(s,e);
+// ---------- the shape of each country's road, seen from above ----------
+// base = the big outline, wave = slow swings all round, wind = a stretch of left-right-left bends [middle, width, swing, how many, start]
+const sup=(t,a,b,n)=>pow(pow(abs(cos(t)/a),n)+pow(abs(sin(t)/b),n),-1/n),stretchR=(f,x,z)=>t=>{const a=cos(t)/x,b=sin(t)/z;return f(atan2(b,a))/hypot(a,b)};
+const SHAPE={
+  pk:{base:t=>sup(t,800,480,1.8),wave:[[14,3,2]],wind:[[1.55,.62,36,8,.4],[3.1,.5,30,8,1.2],[5.35,.75,36,7.5,2.2]]}, // the Karakoram: three sets of bends
+  jp:{base:t=>sup(t,780,440,3),wave:[[8,3,1]],wind:[[4.95,.42,25,11,1.6]]},                                             // fast bay road, tight mountain pass
+  us:{base:t=>sup(t,690,420,6)},                                                                                        // city blocks: long straights, four corners
+  fr:{base:stretchR(t=>520+88*sin(3*t+2.6),1.30,.98)},                                                                  // three great curves
+  ae:{base:t=>sup(t,850,370,4),wave:[[16,3,2.6]],wind:[[5.15,.5,20,6,0]]},                                              // two very long straights
+  tr:{base:t=>oval(t)*.95,wave:[[36,2,.4],[30,5,3.4],[14,8,2]]},                                                        // rolling along the shore
+  ch:{base:t=>sup(t,760,470,2.3),wave:[[16,3,.2]],wind:[[1.7,.6,30,10,0],[3.45,.5,34,8,.8],[5.4,.75,34,9,1.6]]}         // the pass: bend after bend
+};
+const shapeR=(q,t)=>{let r=q.base(t);for(const[a,n,p]of q.wave||[])r+=a*sin(n*t+p);for(const[c,w,a,n,p]of q.wind||[]){const d=wrapA(t-c);r+=a*exp(-pow(d/w,4))*sin(n*d+p)}return r};
+const radius=t=>SHAPE[MAP.id]?shapeR(SHAPE[MAP.id],t):MAP.radius(t),roadY=t=>MAP.roadY(t),zone=s=>MAP.zone(s),hill=(s,e)=>MAP.hill(s,e),bank=(s,e)=>MAP.bank(s,e);
 // ---------- Pakistan: the Karakoram road ----------
 const PK={id:'pk',name:'Pakistan',start:.62,tun:[.243,.302],br:[.537,.585],water:0,zebra:-999,show:{s:null,d:.6,a:.66,sway:.40},
   names:['Shahid','Bilal','Zara','Hamza','Ayesha','Usman','Danish','Mahnoor','Faisal','Sana','Imran'],
@@ -15,10 +28,25 @@ PK.roadY=t=>12.2+3*sin(2*t+1)+1.9*sin(5*t+2)+.8*sin(9*t+.4);
 PK.places=[[0,'GULMIT BAZAAR'],[.055,'BAGHICHA'],[.225,'ATTABAD TUNNEL'],[.33,'PASSU CONES'],[.525,'DOSTI PUL'],[.60,'DEODAR JANGAL'],[.80,'PURANA QILA'],[.88,'TRUCK ADDA'],[.945,'GULMIT BAZAAR']];
 
 const T={};
+// ---------- a road with no bends and no end ----------
+// The same few kilometres of country are built a little more than twice in one straight line. Before you reach the end of what is
+// built you are set back by exactly one length (rebase, in game.js). Everything looks the same there, so nobody can tell.
+function buildStraight(){
+  const S=MAP.straight,ds=T.ds=4,N=T.N=round((S.len+S.back+S.ahead)/ds),A=()=>new Float32Array(N);T.len=T.wrap=S.len;T.tl=N*ds;T.from=S.back;T.raw=true;
+  T.dx=cos(S.a);T.dz=-sin(S.a);T.ox=-T.dx*T.tl/2;T.oz=-T.dz*T.tl/2;T.psi=atan2(T.dx,-T.dz);for(const k of['x','y','z','tx','tz','k','b','sl','kw','vp'])T[k]=A();
+  for(let i=0;i<N;i++){const s=i*ds;T.x[i]=T.ox+T.dx*s;T.z[i]=T.oz+T.dz*s;T.y[i]=MAP.roadY(s);T.sl[i]=(MAP.roadY(s+2)-MAP.roadY(s-2))/4;T.tx[i]=T.dx;T.tz[i]=T.dz;T.vp[i]=80}
+  TUN=[-1e6,-1e6+1];BR=[-1e6,-1e6+1]}
+// a place s metres along may stand in the world two or three times: take the one nearest to you
+const nearS=s=>{const r=me.s??T.from;return r+mod(s-r+T.wrap/2,T.wrap)-T.wrap/2};
+function frStraight(s){if(!T.raw)s=nearS(s);const q=clamp(s,0,T.tl-.01)/T.ds,i=floor(q),j=min(i+1,T.N-1),t=q-i;return{x:T.ox+T.dx*s,y:T.y[i]+(T.y[j]-T.y[i])*t,z:T.oz+T.dz*s,tx:T.dx,tz:T.dz,rx:-T.dz,rz:T.dx,k:0,b:0,sl:T.sl[i]+(T.sl[j]-T.sl[i])*t,psi:T.psi,i}}
+// do something at a place, and the very same thing again at every copy of it
+function copies(s,f){const keep=seed;let end=keep;for(let q=s,n=0;q<T.tl;q+=T.wrap||1e9,n++){seed=keep;f(q,n);if(!n)end=seed}seed=end}
+
 function buildTrack(){
+  if(MAP.straight)return buildStraight();T.wrap=0;T.raw=false;
   const Q=8192,px=[],py=[],pz=[],L=[0];
   for(let i=0;i<=Q;i++){const t=START+i/Q*TAU,r=radius(t);px.push(r*cos(t));pz.push(-r*sin(t));py.push(roadY(t));if(i)L.push(L[i-1]+hypot(px[i]-px[i-1],pz[i]-pz[i-1]))}
-  const len=T.len=L[Q],N=T.N=round(len/2),ds=T.ds=len/N,A=()=>new Float32Array(N);
+  const len=T.len=T.tl=L[Q],N=T.N=round(len/2),ds=T.ds=len/N,A=()=>new Float32Array(N);
   for(const k of['x','y','z','tx','tz','k','b','sl','kw','vp'])T[k]=A();
   for(let i=0,j=0;i<N;i++){const s=i*ds;while(L[j+1]<s)j++;const f=(s-L[j])/(L[j+1]-L[j]);T.x[i]=lerp(px[j],px[j+1],f);T.y[i]=lerp(py[j],py[j+1],f);T.z[i]=lerp(pz[j],pz[j+1],f)}
   const ps=[];
@@ -33,6 +61,7 @@ function buildTrack(){
 }
 // the road at distance s: place, direction t, right r, bend k, camber b, slope sl
 function fr(s){
+  if(T.wrap)return frStraight(s);
   const n=T.N,q=mod(s,T.len)/T.ds,i=floor(q)%n,j=(i+1)%n,t=q-floor(q),L=a=>a[i]+(a[j]-a[i])*t;
   const x=L(T.tx),z=L(T.tz),l=hypot(x,z);
   return{x:L(T.x),y:L(T.y),z:L(T.z),tx:x/l,tz:z/l,rx:-z/l,rz:x/l,k:L(T.k),b:L(T.b),sl:L(T.sl),psi:atan2(x,-z),i};
@@ -106,8 +135,8 @@ function archInside(G,F,r,sp,ry,z0,z1,sc,n=18){const p=i=>{const a=PI*(1-i/n);re
   for(let i=0;i<n;i++){const a=p(i),b=p(i+1);G.quad(...[[a,z0],[a,z1],[b,z1],[b,z0]].map(([q,z],k)=>G.v(...loc(F,q[0],q[1],z),-F.r[0]*q[2],-q[3],-F.r[2]*q[2],z/sc,(i+(k>1))*.4)))}
   for(const s of[-1,1])G.quad(...[[z0,0],[z1,0],[z1,sp],[z0,sp]].map(([z,y])=>G.v(...loc(F,s*r,y,z),-F.r[0]*s,0,-F.r[2]*s,z/sc,-y/sc)))}
 
-function gantry(G){
-  const F=at(6);G.at(6,0);G.mat(M.plain,PAINTED.steel,.4,.8);
+function gantry(G,s=6){
+  const F=at(s);G.at(s,0);G.mat(M.plain,PAINTED.steel,.4,.8);
   for(const x of[-8.2,8.2]){for(const a of[-.35,.35])for(const b of[-.35,.35])G.box(F,x+a-.06,x+a+.06,0,8.6,b-.06,b+.06);for(let y=.6;y<8.4;y+=.9)for(const b of[-.35,.35])G.box(F,x-.35,x+.35,y-.035,y+.035,b-.03,b+.03)}
   for(const y of[6.4,8.5])for(const b of[-.35,.35])G.box(F,-8.2,8.2,y-.07,y+.07,b-.07,b+.07);
   G.mat(M.plain,[20,24,24],.5);G.box(F,-7.7,7.7,6.5,8.4,-.4,.4);art(G,F,'gantry',-7.6,7.6,6.55,8.35,-.43,.86,[255,255,255],6);
@@ -260,7 +289,7 @@ const poleRuns=()=>[[.045*T.len,.215*T.len],[.34*T.len,.51*T.len],[.80*T.len,.88
 // ---------- things that repeat: one mesh each, copied by the graphics chip ----------
 const PROP={};
 function buildProps(){
-  const len=T.len;for(const k in PROP)delete PROP[k];
+  const len=T.tl;for(const k in PROP)delete PROP[k];
   const make=(name,far,draw)=>{if(name==='person'){const c=new Copies(folkMesh(folk()[MAP.id==='pk'?6:0],MAP.id==='pk'?6:0,{lo:1,hue:1}),2);c.far=far;PROP[name]=c;return c}if(name==='brolly')brollyDraw=draw;const G=new Geo();draw(G);const c=new Copies(G.build(),2);c.far=far;PROP[name]=c;return c};
   const put=(c,s,d,h=0,turn=0,sx=1,sy=1,seed=rnd())=>{const A=abs(d);if(c===PROP.person&&A>7.2&&A<9.1){addWalker(s,d,h,turn,sy,seed);return}if(c===PROP.brolly){if(WALK.length)WALK.at(-1).brolly=1;return}if(A>7.25&&A<9.2&&c!==PROP.bars&&c!==PROP.person)addOb(s,d,c===PROP.bench?.62:.26);const F=at(s,d,h),f=fr(s);c.add(mod(s,len),[...F.o,f.psi+turn,sx,sy,lampAt(F.o[0],F.o[1]+1.5,F.o[2]),seed])};
   const putE=(c,p,s,turn,sx,sy,seed=rnd())=>c.add(mod(s,len),[...p,turn,sx,sy,lampAt(p[0],p[1]+1.5,p[2]),seed]);
@@ -298,7 +327,7 @@ function boulders(make,putE){
   const lump=(sd,nu)=>G=>{G.mat(M.rock,[238,230,218],.9);const id=[];for(let j=0;j<=nu;j++)for(let i=0;i<=nu*2;i++){const a=i/(nu*2)*TAU,b=j/nu*PI,x=sin(b)*cos(a),y=cos(b),z=sin(b)*sin(a),q=.74+.52*noise(x*1.7+sd+5,y*1.7+z*1.3+9)+.2*noise(x*4+sd,z*4+y*3);const p=[x*q,y*q*.78,z*q];G.A=clamp(.62+y*.45,.3,1);id.push(G.v(...p,x,y*1.2,z,(x*1.2+z)*.5,(y*1.2+z*.6)*.5))}
     for(let j=0;j<nu;j++)for(let i=0;i<nu*2;i++){const a=j*(nu*2+1)+i;G.quad(id[a],id[a+1],id[a+nu*2+2],id[a+nu*2+1])}};
   const c=make('rock',210,lump(3,6));const c3=make('rock2',210,lump(17,7));
-  for(let i=0;i<2600;i++){const s=rnd()*len,z=zone(s),lake=rnd()<.42;if(z.bridge>.05||z.flat>.05||z.bazaar>.3&&!lake||z.adda>.3&&!lake)continue;const big=z.cliff>.3?1.7:1,e=lake?rr(3,24):pow(rnd(),1.6)*90+1.6,p=lake?bank(s,e):hill(s,e),k=min(rr(.18,.7)*(rnd()<.12?2.6:1)*big,e*.4+.2);if(p[1]<-1.2)continue;putE(i%2?c:c3,[p[0],p[1]-k*.18,p[2]],s,rnd()*TAU,k*rr(.8,1.3),k*rr(.7,1.1))}c.seal();c3.seal();
+  for(let i=0;i<2600;i++)copies(rnd()*len,s=>{const z=zone(s),lake=rnd()<.42;if(z.bridge>.05||z.flat>.05||z.bazaar>.3&&!lake||z.adda>.3&&!lake)return;const big=z.cliff>.3?1.7:1,e=lake?rr(3,24):pow(rnd(),1.6)*90+1.6,p=lake?bank(s,e):hill(s,e),k=min(rr(.18,.7)*(rnd()<.12?2.6:1)*big,e*.4+.2);if(p[1]<-1.2)return;putE(i%2?c:c3,[p[0],p[1]-k*.18,p[2]],s,rnd()*TAU,k*rr(.8,1.3),k*rr(.7,1.1))});c.seal();c3.seal();
 }
 
 // ---------- trees: a real mesh close by, a picture of that mesh far away ----------
@@ -346,7 +375,7 @@ function treeMesh(type){
 const AUTUMN=[[236,176,40],[240,150,34],[222,112,32],[250,204,70],[196,170,60]],GREEN=[[104,126,52],[122,138,60],[90,114,50],[142,146,66]],CEDAR=[[74,104,66],[86,114,68],[66,94,64]];
 const FOREST={near:[],far:null};
 function buildTrees(){
-  const len=T.len,N=NTREE;
+  const len=T.tl,N=NTREE;
   if(!FOREST.far){const keep=ledger;ledger=null;for(let t=0;t<N;t++)FOREST.near.push(new Copies(treeMesh(t),3));
     const quad={vao:gl.createVertexArray(),quad:true};gl.bindVertexArray(quad.vao);buf(new Float32Array([-1,0,1,0,-1,1,1,1]));gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);FOREST.far=new Copies(quad,3);ledger=keep}
   const add=(s,p,t,h,w,col)=>{const k=rr(.8,1.15),c=col.map(v=>pow(v/255*k,2.2)),row=[p[0],p[1]-.02*h,p[2],rnd()*TAU,h,w,lampAt(p[0],p[1]+3,p[2]),rnd()*TAU,...c,t];s=mod(s,len);if(t!==TREE.grass&&t!==TREE.flower&&t!==TREE.bush){const f=fr(s),d=(p[0]-f.x)*f.rx+(p[2]-f.z)*f.rz;if(abs(d)>7&&abs(d)<9.3)addOb(s,d,.34)}FOREST.near[t].add(s,row);if(t!==TREE.grass&&t!==TREE.flower)FOREST.far.add(s,row)};
@@ -372,7 +401,7 @@ PK.trees=function(add){
 // ---------- road, ground, mountains, water ----------
 function buildRoad(){
   const n=T.N,C=[-HALF,-4.6,-2.3,0,2.3,4.6,HALF],v=[],ix=[],m=C.length;
-  for(let i=0;i<=n;i++){const s=min(i*T.ds,T.len-1e-3),f=fr(s),l=sqrt(1+f.b*f.b+f.sl*f.sl),nx=(f.b*f.tz-f.rz*f.sl)/l,ny=(f.rz*f.tx-f.rx*f.tz)/l,nz=(f.rx*f.sl-f.b*f.tx)/l;
+  for(let i=0;i<=n;i++){const s=min(i*T.ds,T.tl-1e-3),f=fr(s),l=sqrt(1+f.b*f.b+f.sl*f.sl),nx=(f.b*f.tz-f.rz*f.sl)/l,ny=(f.rz*f.tx-f.rx*f.tz)/l,nz=(f.rx*f.sl-f.b*f.tx)/l;
     for(const d of C){const x=f.x+f.rx*d,y=f.y+f.b*d,z=f.z+f.rz*d;v.push(x,y,z,nx,ny,nz,d,i*T.ds,f.rx,f.rz,lampAt(x,y,z),0)}
     if(i<n)for(let j=0;j<m-1;j++){const a=i*m+j;ix.push(a,a+1,a+m+1,a,a+m+1,a+m)}}
   const vao=newVao();gl.bindVertexArray(vao);buf(new Float32Array(v));
@@ -381,17 +410,19 @@ function buildRoad(){
 }
 function ground(G,rows,cols,point,key,tint){
   const P=[];for(let i=0;i<cols;i++)for(let j=0;j<rows.length;j++)P.push(point(i,rows[j]));
-  const g=(i,j)=>P[mod(i,cols)*rows.length+clamp(j,0,rows.length-1)],id=[];
+  const ends=T.wrap?1:0,g=(i,j)=>P[(ends?clamp(i,0,cols-1):mod(i,cols))*rows.length+clamp(j,0,rows.length-1)],id=[];
   for(let i=0;i<cols;i++){const tn=tint(i);for(let j=0;j<rows.length;j++){
     const p=g(i,j),u=V3.sub(g(i+1,j),g(i-1,j)),w=V3.sub(g(i,j+1),g(i,j-1));let q=V3.norm(V3.cross(u,w));if(q[1]<0)q=q.map(v=>-v);
     G.C=tn;G.lamp=rows[j]<30?lampAt(p[0],p[1],p[2])*.8:0;id.push(G.v(p[0],p[1],p[2],...q,i*6,rows[j]))}}
-  for(let i=0;i<cols;i++){G.use(key(i));for(let j=0;j<rows.length-1;j++){const a=i*rows.length+j,b=((i+1)%cols)*rows.length+j;G.quad(id[a],id[b],id[b+1],id[a+1])}}
+  for(let i=0;i<cols-ends;i++){G.use(key(i));for(let j=0;j<rows.length-1;j++){const a=i*rows.length+j,b=((i+1)%cols)*rows.length+j;G.quad(id[a],id[b],id[b+1],id[a+1])}}
 }
 function buildHills(){
-  const G=new Geo(),cols=round(T.len/5),st=T.len/cols,key=t=>i=>t+floor(i/cols*CHUNKS);G.mat(0,[255,255,255]);
+  const G=new Geo(),cols=round(T.tl/(MAP.gstep||5)),st=T.tl/cols,key=t=>i=>t+floor(i/cols*CHUNKS);G.mat(0,[255,255,255]);
   // tint: how much grass, how much bare rock, how much farmed field
   const tint=MAP.tint?i=>MAP.tint(i,st):i=>{const z=zone(i*st);return[clamp(.35+.5*z.pine+.3*z.village-.5*z.cliff)*255,clamp(.25+.75*z.cliff+.2*z.bridge)*255,max(z.orchard,z.village*.6)*255]};
-  ground(G,[0,1.2,3,6,10,15,22,31,43,58,78,104,138,182,240,310,400],cols,(i,e)=>hill(i*st,e),key('h'),tint);
+  // the last row always reaches under the foot of the mountains, however far the road has swung in
+  const far=i=>{const f=fr(i*st);return T.wrap?400:max(400,oval(atan2(-f.z,f.x))+345-hypot(f.x,f.z))};
+  ground(G,MAP.hillRows||[0,1.2,3,6,10,15,22,31,43,58,78,104,138,182,240,310,400],cols,(i,e)=>hill(i*st,e===400?far(i):e),key('h'),tint);
   ground(G,MAP.bankRows||[0,1.5,3.5,6.5,10,14.5,20,27,36,46],cols,(i,e)=>bank(i*st,e),key('b'),MAP.bankTint||(i=>[70,150,0]));
   // rock over the tunnel
   const n=round((TUN[1]-TUN[0]-2)/4),D=[-9.1,-6,-3,0,3,6,9.1];let pr=null;G.C=[60,255,0];G.lamp=0;
@@ -408,6 +439,7 @@ function buildMountains(){
   const vao=newVao();gl.bindVertexArray(vao);buf(v);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.UNSIGNED_SHORT,false,4,0);buf(new Uint32Array(ix),gl.ELEMENT_ARRAY_BUFFER);gl.bindVertexArray(null);return{vao,part,lo};
 }
 function buildWater(){
+  if(MAP.dry)return{vao:null,n:0};
   const v=[],ix=[];const grid=(n,m,p)=>{const o=v.length/4;for(let i=0;i<=n;i++)for(let j=0;j<m;j++)v.push(...p(i,j));for(let i=0;i<n;i++)for(let j=0;j<m-1;j++){const a=o+i*m+j,b=a+m;ix.push(a,b,b+1,a,b+1,a+1)}};
   const E=[4,8,12,16,21,27,36,46],K=[.12,.25,.42,.62,.82,1],n=400;
   grid(n,E.length+K.length,(i,j)=>{const s=i/n*T.len;if(j<E.length){const p=bank(s,E[j]);return[p[0],0,p[2],max(0,-p[1]*1.4)]}const f=fr(s),x=f.x-f.rx*(WALL+46),z=f.z-f.rz*(WALL+46),k=1-K[j-E.length];return[x*k,0,z*k,8+40*(1-k)]});

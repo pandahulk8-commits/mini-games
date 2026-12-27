@@ -249,7 +249,9 @@ function buildCars(){
     d.arch=d.body?[d.ax[0],d.ax[1],d.r[0]-.005,d.r[0]+.055]:[99,99,0,0];d.inner=d.body?min(d.x[0]-d.w[0]/2,d.x[1]-d.w[1]/2)-.07:9}
   FLEET.wheels=[0,1,2,3,4,5,6].map(s=>s<2?{hi:new Copies(wheelMesh(s),4,5,72),lo:new Copies(wheelMesh(s,true),4,5,260)}:{hi:new Copies(bikeWheel(s),4,5,30),lo:new Copies(bikeWheel(s,true),4,5,60)});
 }
+// cars nobody needs in the next country are thrown away, or the phone runs out of room after a few journeys
+function dropCars(keep){for(const id in FLEET){if(id==='wheels'||keep.has(id))continue;for(const[k,o]of FLEET[id].own)k?gl.deleteBuffer(o):gl.deleteVertexArray(o);delete FLEET[id]}}
 function needCar(id){
-  if(FLEET[id])return FLEET[id];const d=D[id],kl=ledger,ks=seed;ledger=null;seed=3;const hi=d.mesh?d.mesh(false):carMesh(d,false),lo=d.mesh?d.mesh(true):carMesh(d,true),w=FLEET.wheels;delete FLEET.wheels;
-  const f=FLEET[id]={hi:new Copies(hi,6,5,26),lo:new Copies(lo,6,5,40),a:[],b:[],farN:0};FLEET.wheels=w;ledger=kl;seed=ks;return f;
+  if(FLEET[id])return FLEET[id];const d=D[id],kl=ledger,ks=seed;ledger=[];seed=3;const hi=d.mesh?d.mesh(false):carMesh(d,false),lo=d.mesh?d.mesh(true):carMesh(d,true),w=FLEET.wheels;delete FLEET.wheels;
+  const f=FLEET[id]={hi:new Copies(hi,6,5,26),lo:new Copies(lo,6,5,40),a:[],b:[],farN:0,own:ledger};FLEET.wheels=w;ledger=kl;seed=ks;return f;
 }

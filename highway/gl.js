@@ -55,7 +55,7 @@ const HDR=!!(gl&&gl.getExtension('EXT_color_buffer_float'));
 if(gl){gl.getExtension('OES_texture_float_linear')}
 const anisoExt=gl&&gl.getExtension('EXT_texture_filter_anisotropic');
 const aniso=(t,n=4)=>{if(anisoExt)gl.texParameterf(t,anisoExt.TEXTURE_MAX_ANISOTROPY_EXT,min(n,gl.getParameter(anisoExt.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))};
-const FRAME_FLOATS=16*6+4*18;
+const FRAME_FLOATS=16*6+4*19;
 
 function program(vs,fs,defs='',tf){
   const head='#version 300 es\n'+(HDR?'#define HDR 1\n':'')+defs+'\nprecision highp float;precision highp int;precision highp sampler2D;precision highp samplerCube;precision highp sampler2DArray;precision highp sampler2DShadow;precision highp sampler3D;\n';
@@ -83,13 +83,19 @@ function target2D(w,h,ifmt,opt={}){
 function frameBuf(color,depth){const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);if(color)gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,color,0);if(depth)gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,depth,0);return f}
 
 // Collects triangles. Per corner: place, normal, shade, uv, colour, lamp light, then layer/rough/metal/flag.
+// Corners are packed into their final 32 bytes at once, in blocks of 8192, and go to the graphics chip block by block.
+// A whole city once needed 480 MB while it was being built; phones closed the game for that.
 class Geo{
-  constructor(){this.a=[];this.n=0;this.sets=new Map();this.use('0');this.mat(0);this.lamp=0}
+  constructor(){this.ch=[];this.n=0;this.lo=[1e9,1e9,1e9];this.hi=[-1e9,-1e9,-1e9];this.sets=new Map();this.use('0');this.mat(0);this.lamp=0}
   use(k){let s=this.sets.get(k);if(!s)this.sets.set(k,s=[]);this.i=s;this.fk=k.endsWith('|0')?k.slice(0,-1)+'4':null;return this}
   // small parts of a building (bars, sills, flower pots) go in a set of their own, drawn only close by
   small(f){const i=this.i,k=this.fk;let s=this.sets.get(k);if(!s)this.sets.set(k,s=[]);this.i=s;this.fk=null;f();this.i=i;this.fk=k}
   mat(layer,col=[200,200,200],rough=.8,metal=0,flag=0){this.L=layer;this.C=col;this.R=rough*255;this.M=metal*255;this.G=flag;this.A=1;return this}
-  v(x,y,z,nx,ny,nz,u=0,w=0){this.a.push(x,y,z,nx,ny,nz,this.A,u,w,this.C[0],this.C[1],this.C[2],this.lamp,this.L,this.R,this.M,this.G);return this.n++}
+  v(x,y,z,nx,ny,nz,u=0,w=0){
+    const n=this.n++,q=n&8191;if(!q){const b=new ArrayBuffer(262144);this.ch.push(this.k={f:new Float32Array(b),i:new Int8Array(b),u:new Uint8Array(b)})}
+    const K=this.k,f=K.f,I=K.i,U=K.u,p=q*8,o=q*32,C=this.C,L=this.lo,H=this.hi;f[p]=x;f[p+1]=y;f[p+2]=z;if(x<L[0])L[0]=x;if(x>H[0])H[0]=x;if(y<L[1])L[1]=y;if(y>H[1])H[1]=y;if(z<L[2])L[2]=z;if(z>H[2])H[2]=z;
+    I[o+12]=round(nx*127);I[o+13]=round(ny*127);I[o+14]=round(nz*127);I[o+15]=round((this.A*2-1)*127);f[p+4]=u;f[p+5]=w;
+    U[o+24]=clamp(C[0],0,255);U[o+25]=clamp(C[1],0,255);U[o+26]=clamp(C[2],0,255);U[o+27]=clamp(this.lamp*255,0,255);U[o+28]=this.L;U[o+29]=this.R;U[o+30]=this.M;U[o+31]=this.G;return n}
   quad(a,b,c,d){this.i.push(a,b,c,a,c,d)}
   tri(a,b,c){this.i.push(a,b,c)}
   // flat four-corner face; uv = [u0,v0,u1,v1]
@@ -119,23 +125,15 @@ class Geo{
     for(let j=1;j<rows.length;j++)for(let i=0;i<seg;i++)this.quad(rows[j-1][i],rows[j-1][i+1],rows[j][i+1],rows[j][i]);
   }
   build(){
-    const b=new ArrayBuffer(this.n*32),f=new Float32Array(b),i8=new Int8Array(b),u8=new Uint8Array(b),a=this.a;
-    let lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];
-    for(let i=0,s=0,w=0,o=0;i<this.n;i++,s+=17,w+=8,o+=32){
-      for(let k=0;k<3;k++){const v=a[s+k];f[w+k]=v;if(v<lo[k])lo[k]=v;if(v>hi[k])hi[k]=v}
-      i8[o+12]=round(a[s+3]*127);i8[o+13]=round(a[s+4]*127);i8[o+14]=round(a[s+5]*127);i8[o+15]=round((a[s+6]*2-1)*127);
-      f[w+4]=a[s+7];f[w+5]=a[s+8];
-      u8[o+24]=clamp(a[s+9],0,255);u8[o+25]=clamp(a[s+10],0,255);u8[o+26]=clamp(a[s+11],0,255);u8[o+27]=clamp(a[s+12]*255,0,255);
-      u8[o+28]=a[s+13];u8[o+29]=a[s+14];u8[o+30]=a[s+15];u8[o+31]=a[s+16];
-    }
+    const{lo,hi,ch}=this;
     let total=0;for(const s of this.sets.values())total+=s.length;
     const idx=new Uint32Array(total),part=new Map();let o=0;
-    for(const[k,s]of this.sets){let x0=1e9,y0=1e9,z0=1e9,x1=-1e9,y1=-1e9,z1=-1e9;for(let i=0;i<s.length;i++){const v=s[i],w=v*8;idx[o+i]=v;const x=f[w],y=f[w+1],z=f[w+2];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(z<z0)z0=z;if(z>z1)z1=z}
+    for(const[k,s]of this.sets){let x0=1e9,y0=1e9,z0=1e9,x1=-1e9,y1=-1e9,z1=-1e9;for(let i=0;i<s.length;i++){const v=s[i],w=(v&8191)*8,f=ch[v>>13].f;idx[o+i]=v;const x=f[w],y=f[w+1],z=f[w+2];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(z<z0)z0=z;if(z>z1)z1=z}
       part.set(k,{at:o*4,n:s.length,c:[(x0+x1)/2,(y0+y1)/2,(z0+z1)/2],r:hypot(x1-x0,y1-y0,z1-z0)/2});o+=s.length}
-    const vao=newVao();gl.bindVertexArray(vao);buf(b);
+    const vao=newVao();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,newBuf());gl.bufferData(gl.ARRAY_BUFFER,max(32,this.n*32),gl.STATIC_DRAW);for(let c=0;c<ch.length;c++){gl.bufferSubData(gl.ARRAY_BUFFER,c*262144,ch[c].u,0,min(8192,this.n-c*8192)*32);if(c>4)ch[c]=null}
     [[3,gl.FLOAT,false,0],[4,gl.BYTE,true,12],[2,gl.FLOAT,false,16],[4,gl.UNSIGNED_BYTE,true,24],[4,gl.UNSIGNED_BYTE,false,28]].forEach(([n,t,z,off],i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,t,z,32,off)});
     buf(idx,gl.ELEMENT_ARRAY_BUFFER);gl.bindVertexArray(null);
-    this.a=null;this.sets=null;
+    this.ch=this.k=this.sets=null;
     return{vao,part,total,verts:this.n,lo,hi};
   }
 }

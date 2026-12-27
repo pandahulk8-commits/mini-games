@@ -3,7 +3,7 @@
 // people cross on red, and your passenger notices when you do not stop. In a race the road is closed, so they stay green.
 const SIG=[],CROSS=[],SGT={g:13,y:3,r:11},SGC=27;
 const kerbR=()=>MAP.right?1:-1;
-function pickSignals(){SIG.length=0;CROSS.length=0;const L=T.len,z0=MAP.zebra>0?[MAP.zebra,MAP.zebra+118]:[],ok=(s,flat)=>{s=mod(s,L);if(inside(s,TUN,75)||inside(s,BR,45)||s<34||s>L-60)return false;for(let a=-36;a<=36;a+=12)if(abs(fr(s+a).k)>.0050)return false;return !flat||zone(s).flat>.5||!!MAP.city};
+function pickSignals(){SIG.length=0;CROSS.length=0;if(MAP.nosig){FR.set([...Array(7).fill(-999),kerbR()],152);return}const L=T.len,z0=MAP.zebra>0?[MAP.zebra,MAP.zebra+118]:[],ok=(s,flat)=>{s=mod(s,L);if(inside(s,TUN,75)||inside(s,BR,45)||s<34||s>L-60)return false;for(let a=-36;a<=36;a+=12)if(abs(fr(s+a).k)>.0050)return false;return !flat||zone(s).flat>.5||!!MAP.city};
   for(const s of z0)SIG.push({s});for(const flat of[true,false])for(let s=z0.length?600:150;s<L-60&&SIG.length<6;s+=8)if(ok(s,flat)&&SIG.every(q=>abs(gapTo(q.s,s))>(flat?470:620)))SIG.push({s});
   SIG.sort((a,b)=>a.s-b.s);SIG.forEach((q,i)=>q.off=i*9.7);const v=[...SIG.map(q=>q.s),...Array(7).fill(-999)].slice(0,7);FR.set([...v,kerbR()],152)}
 const sigT=q=>mod(T0+q.off,SGC),roadShut=()=>mode==='count'||mode==='done'||mode==='race'&&!free;

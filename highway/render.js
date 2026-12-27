@@ -124,12 +124,12 @@ function targets(){
 }
 
 // ---------- drawing the world for one point of view ----------
-function drawMountains(pl,lo){const set=lo?W3.mtn.lo:W3.mtn.part;const u=use('mtn');tex(10,gl.TEXTURE_2D,W3.mh);tex(11,gl.TEXTURE_2D,W3.mn);gl.uniform2f(u.uSz,R.mw,R.mhh);gl.bindVertexArray(W3.mtn.vao);
-  for(let c=0;c<16;c++){if(pl){let out=false;for(const p of pl){let any=false;for(const a of[c/16*TAU,(c+1)/16*TAU])for(const r of[oval(a)+290,oval(a)+4700])for(const y of[0,1700])if(p[0]*cos(a)*r+p[1]*y-p[2]*sin(a)*r+p[3]>0)any=true;if(!any){out=true;break}}if(out)continue}gl.drawElements(gl.TRIANGLES,set[c].n,gl.UNSIGNED_INT,set[c].at)}}
+function drawMountains(pl,lo){const set=lo?W3.mtn.lo:W3.mtn.part;const u=use('mtn');tex(10,gl.TEXTURE_2D,W3.mh);tex(11,gl.TEXTURE_2D,W3.mn);gl.uniform2f(u.uSz,R.mw,R.mhh);const ox=pl&&R.mo?R.mo[0]:0,oz=pl&&R.mo?R.mo[1]:0;gl.uniform3f(u.uOf,ox,0,oz);gl.bindVertexArray(W3.mtn.vao);
+  for(let c=0;c<16;c++){if(pl){let out=false;for(const p of pl){let any=false;for(const a of[c/16*TAU,(c+1)/16*TAU])for(const r of[oval(a)+290,oval(a)+4700])for(const y of[0,1700])if(p[0]*(cos(a)*r+ox)+p[1]*y+p[2]*(oz-sin(a)*r)+p[3]>0)any=true;if(!any){out=true;break}}if(out)continue}gl.drawElements(gl.TRIANGLES,set[c].n,gl.UNSIGNED_INT,set[c].at)}}
 // v = {vp, e, pl, s, dir, o}; o says what to include and how far
 function drawWorld(v,o){
   if(!o.depth)tex(10,gl.TEXTURE_2D,R.shT);
-  const{pl,e,s}=v,L=T.len,win=(far,back=26)=>v.dir>0?[s-back,s+far]:v.dir<0?[s-far,s+back]:[s-far*.6,s+far*.6];
+  const{pl,e,s}=v,L=T.tl,win=(far,back=26)=>v.dir>0?[s-back,s+far]:v.dir<0?[s-far,s+back]:[s-far*.6,s+far*.6];
   if(o.cars){const which=o.cars;for(const id in FLEET){if(id==='wheels')continue;const F=FLEET[id];if(!F.lo.n)continue;const u=use(o.depth?'carD':'car');if(o.depth)gl.uniform4fv(u.uCut,R.cut);gl.uniform4fv(u.uDent,DENT);gl.uniform4fv(u.uArch,D[id].arch);gl.uniform1f(u.uIn,D[id].inner);const dr=id===me.id&&DRU[3]>0;gl.uniform4fv(u.uDr,dr?DRU:NODOOR);const all_=()=>{if(which==='hi'){F.hi.range(0,F.hi.n);F.lo.range(0,F.farN)}else F.lo.range(0,F.lo.n)};all_();if(dr){DRU[3]=2;gl.uniform4fv(u.uDr,DRU);all_();DRU[3]=1}}const uw=use(o.depth?'wheelD':'wheel');if(o.depth)gl.uniform4fv(uw.uCut,R.cut);for(const w of FLEET.wheels)if(which==='hi'){w.hi.range(0,w.hi.n);w.lo.range(0,w.farN)}else w.lo.range(0,w.lo.n)}
   if(o.only)return;
   // roadside, nearest pieces first
@@ -146,7 +146,7 @@ function drawWorld(v,o){
   if(o.imp){const u=use('imp');gl.uniform1fv(u.uTW,TREEW);gl.uniform2f(u.uLod,o.near||0,o.imp);gl.uniform3fv(u.uEye,v.eye||e);const f=FOREST.far;let run=-1;for(let c=0;c<=CHUNKS;c++){const m=W3.mid[c%CHUNKS],ok=c<CHUNKS&&(seen(pl,m.hx,m.hy+10,m.hz,m.hr+25)||seen(pl,m.x,m.y,m.z,75))&&hypot(m.x-e[0],m.z-e[2])<o.imp+120;if(ok&&run<0)run=c;if(!ok&&run>=0){const a=W3.first[run],b=W3.first[c];f.range(a,b-a);run=-1}}}
   if(o.mtn)drawMountains(pl,o.cars==='lo'||Q.near<60);
   if(!o.depth)tex(10,gl.TEXTURE_2D,R.shT);
-  if(o.water){use('water');gl.bindVertexArray(W3.water.vao);gl.drawElements(gl.TRIANGLES,W3.water.n,gl.UNSIGNED_INT,0)}
+  if(o.water&&W3.water.n){use('water');gl.bindVertexArray(W3.water.vao);gl.drawElements(gl.TRIANGLES,W3.water.n,gl.UNSIGNED_INT,0)}
   if(o.sky){use('sky');gl.depthMask(false);full();gl.depthMask(true)}
 }
 function seats(){if(!R.raw){R.raw=gl.createSampler();for(const[k,v]of[[gl.TEXTURE_COMPARE_MODE,gl.NONE],[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.samplerParameteri(R.raw,k,v);gl.bindSampler(10,R.raw)}tex(0,gl.TEXTURE_2D,W3.noise);tex(1,gl.TEXTURE_CUBE_MAP,W3.env);tex(2,gl.TEXTURE_2D_ARRAY,W3.mat.alb);tex(3,gl.TEXTURE_2D_ARRAY,W3.mat.nrm);tex(4,gl.TEXTURE_2D,R.shT);tex(5,gl.TEXTURE_2D,R.lake);tex(6,gl.TEXTURE_2D,R.wet);tex(7,gl.TEXTURE_2D_ARRAY,W3.leaf);tex(8,gl.TEXTURE_2D_ARRAY,W3.impA);tex(9,gl.TEXTURE_2D_ARRAY,W3.impN);tex(12,gl.TEXTURE_CUBE_MAP,W3.sky);tex(13,gl.TEXTURE_2D,W3.art);tex(14,gl.TEXTURE_2D,null);tex(15,gl.TEXTURE_2D,null)}
@@ -162,7 +162,7 @@ function drawCabin(){
 }
 // cam={e,f,roll,fov,s,dir}; fx={t,smear,blur,gal,head,road,mirror,rainV}
 function render(cam,fx){
-  targets();R.count=0;R.t=fx.t;R.tick=(R.tick||0)+1;const asp=R.w/R.h,inTun=fx.gal;
+  targets();R.count=0;R.t=fx.t;R.mo=T.wrap?[T.ox+T.dx*cam.s,T.oz+T.dz*cam.s]:null;const wr=T.wrap&&R.wr||[0,0,0];FR.set([wr[0],wr[1],wr[2],0],168);R.tick=(R.tick||0)+1;const asp=R.w/R.h,inTun=fx.gal;
   gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.depthMask(true);gl.clearColor(0,0,0,0);seats();
   FR[120]=fx.smear;FR[122]=1;if(fx.head)FR.set([...fx.head.p,fx.head.i,...fx.head.d,inTun],112);else FR.set([0,0,0,0,0,0,1,inTun],112);
   // 1. sun shadows around the car
@@ -175,7 +175,7 @@ function render(cam,fx){
   if(sunOn){tex(4,gl.TEXTURE_2D,null);tex(10,gl.TEXTURE_2D,null);sendFrame(SV,cam.e);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.6,2);const v={vp:SV,e:cam.e,pl:planes(SV),s:cam.s,dir:0};R.cut=[nc[0],nc[2],13.5,1];drawWorld(v,{depth:true,cars:'lo',stat:190,tall:150,prop:115,skip:['bars','stone','rock2'],near:Q.near+20});gl.viewport(Q.shadow,0,Q.shadow,Q.shadow);gl.polygonOffset(1.2,2);sendFrame(SN,cam.e);R.cut[3]=-1;drawWorld({vp:SN,e:cam.e,pl:planes(SN),s:cam.s,dir:0},{depth:true,cars:'lo',only:true});gl.disable(gl.POLYGON_OFFSET_FILL);tex(4,gl.TEXTURE_2D,R.shT)}
   // 2. mirror pictures: the lake on one frame, the road on the next
   const P=M4.persp(cam.fov,asp,.3,9000),V=M4.view(cam.e,cam.f,cam.roll),both=R.fresh>0;if(R.fresh)R.fresh--;
-  const cy=fx.cabin?R.tick%3:R.tick&1?0:1;if((cy===0||both)&&inTun<.9){
+  const cy=fx.cabin?R.tick%3:R.tick&1?0:1;if((cy===0||both)&&inTun<.9&&!MAP.dry){
     const m=M4.mirror([0,1,0],0),mv=M4.mul(V,m),e=[cam.e[0],-cam.e[1],cam.e[2]],cp=clipTo(P,mv,[0,1,0],.0),v=mkView(cp,mv,e,cam.s,cam.dir,cam.e);v.pl=planes(M4.mul(P,mv));FR.set(M4.mul(P,mv),48);
     tex(5,gl.TEXTURE_2D,null);gl.bindFramebuffer(gl.FRAMEBUFFER,R.lakeF);gl.viewport(0,0,R.lw,R.lh);gl.clear(gl.DEPTH_BUFFER_BIT);sendFrame(v.vp,e);
     drawWorld(v,{cars:'lo',stat:700,tall:2600,prop:240,skip:['bars','rock','rock2','person','walker','wbrolly','stone','arrow','arrowR'],land:1600,imp:1500,mtn:true,sky:true});gl.bindFramebuffer(gl.FRAMEBUFFER,null);tex(5,gl.TEXTURE_2D,R.lake);gl.generateMipmap(gl.TEXTURE_2D)}
@@ -236,6 +236,7 @@ async function buildWorld(id,step){
   const say=async(p,t,f)=>{await step(p,t);return f()};
   MAP=MAPS[id];START=MAP.start;PLACES=MAP.places;
   if(ledger){for(const[k,o]of ledger)k?gl.deleteBuffer(o):gl.deleteVertexArray(o)}
+  const ids=[...new Set([...MAP.traffic,...(D[opt.car].bike?bikeRivals(opt.car):MAP.rivals||CARS.slice(0,10)),...MAP.parked().map(p=>p[3]),opt.car,...MP.ps.map(p=>p.c)])].flatMap(id=>D[id].bike?[id,id+'_f',id+'_r']:[id]);dropCars(new Set(ids));W3.stat=W3.road=W3.water=W3.hills=W3.mtn=null;await new Promise(r=>setTimeout(r,30));
   ledger=null;const first=!W3.mat;if(first)await buildShared(step);const a=first?.5:.05,q=x=>a+(.95-a)*x;
   ledger=[];seed=11;buildTrack();placeLamps();
   if(W3.artOf!==id){await say(q(0),'Boards',()=>artSheet(MAP));W3.artOf=id}
@@ -244,8 +245,8 @@ async function buildWorld(id,step){
   W3.road=buildRoad();W3.water=buildWater();
   W3.hills=await say(q(.52),'Zameen',buildHills);W3.mtn=buildMountains();
   await say(q(.72),'Darakht',buildTrees);
-  {const kl=ledger;ledger=null;const ids=[...new Set([...MAP.traffic,...(D[opt.car].bike?bikeRivals(opt.car):MAP.rivals||CARS.slice(0,10)),...MAP.parked().map(p=>p[3]),opt.car])].flatMap(id=>D[id].bike?[id,id+'_f',id+'_r']:[id]);let i=0;for(const id of ids){if(!FLEET[id]){await step(q(.74+.16*i/ids.length),'Gaariyan');needCar(id)}i++}ledger=kl}
-  const ch=T.len/CHUNKS;W3.mid=Array.from({length:CHUNKS},(_,c)=>{const s=(c+.5)*ch,p=fr(s),h=hill(s,190);return{x:p.x,y:p.y+4,z:p.z,hx:h[0],hy:h[1]-20,hz:h[2],hr:250}});
-  W3.first=Array.from({length:CHUNKS+1},(_,c)=>FOREST.far.first(c*ch));
+  {const kl=ledger;ledger=null;let i=0;for(const id of ids){if(!FLEET[id]){await step(q(.74+.16*i/ids.length),'Gaariyan');needCar(id)}i++}ledger=kl}
+  const ch=T.tl/CHUNKS;W3.mid=Array.from({length:CHUNKS},(_,c)=>{const s=(c+.5)*ch,p=fr(s),h=hill(s,190);return{x:p.x,y:p.y+4,z:p.z,hx:h[0],hy:h[1]-20,hz:h[2],hr:250}});
+  W3.first=Array.from({length:CHUNKS+1},(_,c)=>FOREST.far.first(c*ch));T.raw=false;R.wr=null;
   const L=ledger;ledger=null;if(!W3.impA)await say(q(.9),'Darakht',bakeTrees);ledger=L;R.fresh=2;
 }

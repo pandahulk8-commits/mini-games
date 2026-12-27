@@ -205,8 +205,10 @@ table{width:100%;margin-top:8px;border-collapse:collapse;font-size:15px;font-var
 #mpsit{position:absolute;left:50%;translate:-50% 0;bottom:calc(var(--b) + 74px);height:48px;padding:0 20px;border-radius:24px;background:linear-gradient(#2f93c9,#125a86);color:#fff;font-weight:700;font-size:17px;box-shadow:0 0 0 2.5px rgba(255,255,255,.8),0 6px 18px rgba(0,0,0,.45);white-space:nowrap}#mpsit.out{background:linear-gradient(#ee3d43,#b8141e)}
 #mpq{position:absolute;left:50%;translate:-50% 0;top:calc(var(--t) + 54px);width:min(500px,calc(100% - 32px));padding:11px;border-radius:18px;background:rgba(12,18,21,.92);pointer-events:auto;z-index:3}.qs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.qs button{min-height:42px;padding:3px 6px;border-radius:12px;background:rgba(255,255,255,.15);font-weight:600;font-size:14px;line-height:1.15}.qs button:active{background:var(--ink);color:#1b1410}
 #hud.mp.free #mir,#hud.mp:not(.free) #phn{display:none}#hud.rider :is(#zone,#arrows,#gas,#brk,#hb,#gears,#ign,#dial){display:none!important}#hud.rider #hrn{bottom:var(--b);right:var(--r)}
-#stop.mp>.opt,#stop.mp #svb,#stop.mp #redo,#stop.mp .kb{display:none}#stop.mp .two{grid-template-columns:repeat(3,minmax(0,1fr))}#mpf .fr2{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px}#mpf .opt,#mpw .opt{margin-top:0}:is(#mpf,#mpw) .own .seg button{padding:0 14px}:is(#mpf,#mpw) .own .nm{background:rgba(255,255,255,.08);border-radius:14px}#mpw{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:8px 18px}#mpw[hidden]{display:none}.ttl{display:flex;align-items:center;gap:10px;min-height:20px}.ttl span{flex:1}.ttl .goal{height:34px;padding:0 14px;border-radius:12px;background:var(--red);color:#fff;font-weight:700;font-size:14px;white-space:nowrap}#sets{z-index:5}#sets.pal .solo{display:none}#mpf{display:grid;gap:6px;margin-top:10px}
+#stop.mp>.opt,#stop.mp #svb,#stop.mp #redo,#stop.mp .kb{display:none}#stop.mp .two{grid-template-columns:repeat(3,minmax(0,1fr))}#mpf .fr2{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px}#mpf .opt,#mpw .opt{margin-top:0}:is(#mpf,#mpw) .own .seg button{padding:0 14px}:is(#mpf,#mpw) .own .nm{background:rgba(255,255,255,.08);border-radius:14px}#mpw{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:8px 18px}#mpw[hidden]{display:none}.ttl{display:flex;align-items:center;gap:10px;min-height:20px}.ttl span{flex:1}.ttl .goal{height:34px;padding:0 14px;border-radius:12px;background:var(--red);color:#fff;font-weight:700;font-size:14px;white-space:nowrap}.goal.dim{background:rgba(255,255,255,.17)}#sets{z-index:5}#sets.pal .solo{display:none}#mpf{display:grid;gap:6px;margin-top:10px}
 @media(orientation:landscape){#mpw .own{gap:5px}#mpw .own .seg button{padding:0 9px;font-size:13.5px}#mpw .own .nm{gap:0}#mpw .own .nm button{width:34px}#mpw .own .nm h2{font-size:17px}#mpw .dot{width:34px;height:34px}}
+@media(max-height:345px) and (orientation:landscape){#stop.mp>h2{display:none}}
+@media(orientation:landscape){#end:has(#mpw:not([hidden])) #head{font-size:31px}}
 @media(max-height:400px) and (orientation:landscape){#stop.mp #mpf>p{display:none}#stop.mp h2{font-size:26px}#stop.mp #mpf{gap:3px;margin-top:3px}#mpf .pl{min-height:34px;padding:1px 10px}#stop.mp .big{min-height:42px;font-size:23px;margin-top:7px}#stop.mp .two{margin-top:8px}#stop.mp .two button{min-height:38px}}
 @media(orientation:portrait){#stop .seg.ic button span{display:none}:is(#mpf,#mpw) .own{flex-wrap:wrap}:is(#mpf,#mpw) .own .seg{flex:1}:is(#mpf,#mpw) .own .nm{order:3;flex:0 0 100%}#stop.mp .turn{display:none}#setcar .own{flex-wrap:wrap}#setcar .own .seg{flex:1}#setcar .own .nm{order:3;flex:0 0 100%}#stop .two{grid-template-columns:1fr 1fr}.sides,.room{grid-template-columns:minmax(0,1fr)}#mp{left:12px;right:12px;width:auto;max-height:calc(100% - 24px)}#mpl{left:var(--l);bottom:auto;top:calc(var(--t) + 262px);width:62vw}#mpsit{bottom:calc(var(--b) + 304px)}.qs{grid-template-columns:repeat(2,minmax(0,1fr))}#mpq{top:calc(var(--t) + 112px)}#tr:has(#mpc:not([hidden])) button{width:43px}}
 @media(max-height:400px) and (orientation:landscape){#mp{padding:8px 14px 10px}#mp .hd{margin-bottom:4px}#mp .hd h2{font-size:24px}#mpx,#mps{width:38px;height:38px}.gate .one label{grid-template-columns:auto 1fr;align-items:center}.sides{margin-top:9px}.sides>div{padding:9px 12px 11px}.pl{min-height:36px}.pl.no{min-height:26px}.rt{gap:6px}.rt .opt{gap:2px}.rt .opt>span{font-size:12.5px}.lt .big{min-height:44px;font-size:22px;margin-top:8px}.code5 b{font-size:29px}.code5 .go{height:42px!important}}
@@ -236,33 +238,33 @@ table{width:100%;margin-top:8px;border-collapse:collapse;font-size:15px;font-var
 <div id="ping" hidden><div><b id="pn"></b><small id="pf"></small></div><button id="py" data-t="Chalo"></button><button id="pno" data-a="Nahi">✕</button></div>
 <div id="ph" hidden role="dialog" data-a="Mobile"><div id="phf"><div id="phs"><button id="phk" data-a="Wapas"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="phc"></span><span id="pht"></span><span class="cash"></span><button id="phx" data-a="Band karo"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><div id="phb"></div></div></div>
 
-<meta name="v" content="12271700">
-<script src="gl.js?v=12271700"></script>
-<script src="lang.js?v=12271700"></script>
-<script src="art.js?v=12271700"></script>
-<script src="world.js?v=12271700"></script>
-<script src="japan.js?v=12271700"></script>
-<script src="places.js?v=12271700"></script>
-<script src="places2.js?v=12271700"></script>
-<script src="places3.js?v=12271700"></script>
-<script src="kit.js?v=12271700"></script>
-<script src="cars.js?v=12271700"></script>
-<script src="cabin.js?v=12271700"></script>
-<script src="cars2.js?v=12271700"></script>
-<script src="bikes.js?v=12271700"></script>
-<script src="cockpit.js?v=12271700"></script>
-<script src="keys.js?v=12271700"></script>
-<script src="shaders.js?v=12271700"></script>
-<script src="render.js?v=12271700"></script>
-<script src="fx.js?v=12271700"></script>
-<script src="life.js?v=12271700"></script>
-<script src="people.js?v=12271700"></script>
-<script src="talk.js?v=12271700"></script>
-<script src="street.js?v=12271700"></script>
-<script src="board.js?v=12271700"></script>
-<script src="alive.js?v=12271700"></script>
-<script src="net.js?v=12271700"></script>
-<script src="friends.js?v=12271700"></script>
-<script src="game.js?v=12271700"></script>
+<meta name="v" content="12272200">
+<script src="gl.js?v=12272200"></script>
+<script src="lang.js?v=12272200"></script>
+<script src="art.js?v=12272200"></script>
+<script src="world.js?v=12272200"></script>
+<script src="japan.js?v=12272200"></script>
+<script src="places.js?v=12272200"></script>
+<script src="places2.js?v=12272200"></script>
+<script src="places3.js?v=12272200"></script>
+<script src="kit.js?v=12272200"></script>
+<script src="cars.js?v=12272200"></script>
+<script src="cabin.js?v=12272200"></script>
+<script src="cars2.js?v=12272200"></script>
+<script src="bikes.js?v=12272200"></script>
+<script src="cockpit.js?v=12272200"></script>
+<script src="keys.js?v=12272200"></script>
+<script src="shaders.js?v=12272200"></script>
+<script src="render.js?v=12272200"></script>
+<script src="fx.js?v=12272200"></script>
+<script src="life.js?v=12272200"></script>
+<script src="people.js?v=12272200"></script>
+<script src="talk.js?v=12272200"></script>
+<script src="street.js?v=12272200"></script>
+<script src="board.js?v=12272200"></script>
+<script src="alive.js?v=12272200"></script>
+<script src="net.js?v=12272200"></script>
+<script src="friends.js?v=12272200"></script>
+<script src="game.js?v=12272200"></script>
 </body>
 </html>
