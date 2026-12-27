@@ -45,6 +45,7 @@ function crowdStep(dt){
   if(dt<=0)return;const cells=floor(T.len/2.5);
   for(const w of NEARW){
     if((w.t-=dt)<0){w.walk=!w.walk;w.t=w.walk?14+rnd()*26:4+rnd()*9;w.look=rnd()<.5?1:-1}
+    if(crossStep(w,dt)){if((w.lt-=dt)<0){w.lt=.6;const f=fr(w.s);w.lamp=lampAt(f.x+f.rx*w.d,f.y+1.6,f.z+f.rz*w.d)}continue}
     const off=gapTo(w.s,w.home);if(abs(off)>w.span)w.dir=-sign(off);
     let go=w.walk?w.dir*w.v0:0,lane=w.walk?w.lane:w.side*(w.look>0?8.75:7.62),fs=0,fd=0;
     // a car close to the kerb, a horn, a burning wreck
@@ -66,5 +67,5 @@ function crowdStep(dt){
     if((w.lt-=dt)<0){w.lt=.6;w.lamp=lampAt(f.x+f.rx*w.d,f.y+1.6,f.z+f.rz*w.d)}}
 }
 function poseCrowd(){if(!PROP['~n0'])return;const b=PROP.wbrolly,close=[12,20,30][tier]*(cam.fov<.6?1.5:1);if(b)b.clear();for(let i=0;i<8;i++){PROP['~n'+i].clear();PROP['~f'+i].clear()}
-  for(const w of NEARW){const p=at(w.s,w.d,w.y).o,am=min(9,round(clamp((w.v||0)/1.5,0,1.7)*5)),row=[p[0],p[1]+sin(w.hop*PI)*.16,p[2],w.psi,8+mod(w.ph,TAU),w.sy+2*am,max(0,w.lamp),w.hue],i=w.who??(w.who=floor(mod(w.hue*97.13+w.ph*.37,1)*8)),N=PROP['~n'+i],F=PROP['~f'+i];if(hypot(p[0]-cam.e[0],p[2]-cam.e[2])<close&&N.n<24)N.push(row);else if(F.n<40)F.push(row);if(b&&w.brolly&&b.n<70)b.push(row)}
+  for(const w of NEARW){const p=at(w.s,w.d,w.cx?w.y*smooth(6.3,6.7,abs(w.d)):w.y).o,am=min(9,round(clamp((w.v||0)/1.5,0,1.7)*5)),row=[p[0],p[1]+sin(w.hop*PI)*.16,p[2],w.psi,8+mod(w.ph,TAU),w.sy+2*am,max(0,w.lamp),w.hue],i=w.who??(w.who=floor(mod(w.hue*97.13+w.ph*.37,1)*8)),N=PROP['~n'+i],F=PROP['~f'+i];if(hypot(p[0]-cam.e[0],p[2]-cam.e[2])<close&&N.n<24)N.push(row);else if(F.n<40)F.push(row);if(b&&w.brolly&&b.n<70)b.push(row)}
   for(let i=0;i<8;i++){PROP['~n'+i].send();PROP['~f'+i].send()}if(b)b.send()}

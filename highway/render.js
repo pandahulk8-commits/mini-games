@@ -20,7 +20,7 @@ function climate(t,w){
   return{...o,sunC:grey(1.9,1.85,1.75),zen:grey(.56,.60,.64),hor:grey(.70,.735,.765),glow:.5,cl:[.80,.7,0,.2],fa:grey(.60,.64,.675),fb:grey(1.02,.98,.90),dens:.0060,amb:[1.05,1.05,1.08],wet:.52,lamp:max(b.lamp,.7),belt:0,cs:.1,disc:.10,shaft:.6,exp:night?1.4:lerp(1.3,1.0,L),shadow:.5,fog:1,look:{sat:.98,con:1.04,lo:[-.004,.0,.010],hi:[1.0,1.0,1.0]}};
 }
 let W3={},TM=climate('subah','saaf');
-const FR=new Float32Array(FRAME_FLOATS);
+const FR=new Float32Array(FRAME_FLOATS),NODOOR=new Float32Array(16);
 const Q={shadow:1024,near:58,far:760,msaa:0,vol:1,refl:.42,bloom:5}; // quality settings, changed by tune()
 const sprites=[];                     // [x,y,z,size, r,g,b,a]; a<0 = smoke, a>0 = light
 const SK=600,skid={d:new Float32Array(SK*16),n:0,at:0,dirty:false};
@@ -130,7 +130,7 @@ function drawMountains(pl,lo){const set=lo?W3.mtn.lo:W3.mtn.part;const u=use('mt
 function drawWorld(v,o){
   if(!o.depth)tex(10,gl.TEXTURE_2D,R.shT);
   const{pl,e,s}=v,L=T.len,win=(far,back=26)=>v.dir>0?[s-back,s+far]:v.dir<0?[s-far,s+back]:[s-far*.6,s+far*.6];
-  if(o.cars){const which=o.cars;for(const id in FLEET){if(id==='wheels')continue;const F=FLEET[id];if(!F.lo.n)continue;const u=use(o.depth?'carD':'car');if(o.depth)gl.uniform4fv(u.uCut,R.cut);gl.uniform4fv(u.uDent,DENT);gl.uniform4fv(u.uArch,D[id].arch);gl.uniform1f(u.uIn,D[id].inner);if(which==='hi'){F.hi.range(0,F.hi.n);F.lo.range(0,F.farN)}else F.lo.range(0,F.lo.n)}const uw=use(o.depth?'wheelD':'wheel');if(o.depth)gl.uniform4fv(uw.uCut,R.cut);for(const w of FLEET.wheels)if(which==='hi'){w.hi.range(0,w.hi.n);w.lo.range(0,w.farN)}else w.lo.range(0,w.lo.n)}
+  if(o.cars){const which=o.cars;for(const id in FLEET){if(id==='wheels')continue;const F=FLEET[id];if(!F.lo.n)continue;const u=use(o.depth?'carD':'car');if(o.depth)gl.uniform4fv(u.uCut,R.cut);gl.uniform4fv(u.uDent,DENT);gl.uniform4fv(u.uArch,D[id].arch);gl.uniform1f(u.uIn,D[id].inner);const dr=id===me.id&&DRU[3]>0;gl.uniform4fv(u.uDr,dr?DRU:NODOOR);const all_=()=>{if(which==='hi'){F.hi.range(0,F.hi.n);F.lo.range(0,F.farN)}else F.lo.range(0,F.lo.n)};all_();if(dr){DRU[3]=2;gl.uniform4fv(u.uDr,DRU);all_();DRU[3]=1}}const uw=use(o.depth?'wheelD':'wheel');if(o.depth)gl.uniform4fv(uw.uCut,R.cut);for(const w of FLEET.wheels)if(which==='hi'){w.hi.range(0,w.hi.n);w.lo.range(0,w.farN)}else w.lo.range(0,w.lo.n)}
   if(o.only)return;
   // roadside, nearest pieces first
   use(o.depth?'statD':'stat');gl.bindVertexArray(W3.stat.vao);const list=[];
@@ -138,7 +138,7 @@ function drawWorld(v,o){
   const piece=(k)=>{const p=W3.stat.part.get(k);if(p&&seen(pl,...p.c,p.r))drawPart(p)};
   for(const[d,c]of list){if(d<o.stat)piece(c+'|0');if(d<min(o.stat,360))piece(c+'|1');if(d<150&&!o.depth)piece(c+'|2');if(o.cars==='hi'&&d<[95,140,190][tier])piece(c+'|4');if(o.tall&&d<o.tall)piece(c+'|3')}
   if(!o.depth&&o.boats!==false)drawPart(W3.stat.part.get('boats'));
-  use(o.depth?'propD':'prop');for(const k in PROP){const p=PROP[k],f=min(p.far,o.prop);if(o.skip&&(o.skip.includes(k)||k[0]==='~'&&o.skip.includes('walker')))continue;p.stretch(...win(f),L)}
+  gl.uniform4fv(use(o.depth?'propD':'prop').uPs,PU);for(const k in PROP){const p=PROP[k],f=min(p.far,o.prop);if(o.skip&&(o.skip.includes(k)||k[0]==='~'&&o.skip.includes('walker')))continue;p.stretch(...win(f),L)}
   if(o.road){use('road');gl.bindVertexArray(W3.road.vao);const n=W3.road.per,seg=(a,b)=>{const i=max(0,floor(a/T.ds)),j=min(T.N,ceil(b/T.ds));if(j>i)gl.drawElements(gl.TRIANGLES,(j-i)*n,gl.UNSIGNED_INT,i*n*4)};
     let[a,b]=win(o.road,40);a=mod(a,L);b=mod(b,L);if(a<b)seg(a,b);else{seg(a,L);seg(0,b)}}
   if(o.near){const u=use(o.depth?'treeD':'tree');gl.uniform2f(u.uLod,o.near,0);gl.uniform3fv(u.uEye,v.eye||e);const[a,b]=win(o.near+12,o.near*.5);FOREST.near.forEach((c,t)=>{if(t===TREE.grass||t===TREE.flower){if(o.grass){gl.uniform2f(u.uLod,o.grass,0);c.stretch(...win(o.grass+6,12),L);gl.uniform2f(u.uLod,o.near,0)}}else c.stretch(a,b,L)})}
@@ -187,7 +187,7 @@ function render(cam,fx){
   if(fx.mirror&&(!fx.cabin||cy===2||both)){const F=fx.back||cam.f,f=[-F[0],F[1]*.3-.03,-F[2]],e=fx.mirror,v=mkView(M4.persp(.42,-400/120,.5,4000),M4.view(e,V3.norm(f)),e,cam.s,-cam.dir||-1,e);v.pl=v.pl;gl.bindFramebuffer(gl.FRAMEBUFFER,R.mirF);gl.viewport(0,0,400,120);gl.clear(gl.DEPTH_BUFFER_BIT);const h=FR[115];FR[115]=0;sendFrame(v.vp,e);drawWorld(v,{cars:'lo',stat:300,tall:900,prop:120,skip:['bars','rock','rock2','person'],road:260,land:420,imp:420,mtn:true,sky:true});FR[115]=h}
   // 4. the picture itself
   const v=mkView(P,V,cam.e,cam.s,cam.dir);gl.bindFramebuffer(gl.FRAMEBUFFER,Q.msaa?R.msf:R.main);gl.viewport(0,0,R.w,R.h);gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT);sendFrame(v.vp,cam.e);
-  let CV=null;if(fx.cabin){CV=M4.mul(M4.persp(cam.fov,asp,.035,9),V);gl.depthRange(0,.02);sendFrame(CV,cam.e);drawCabin();gl.depthRange(.02,1);sendFrame(v.vp,cam.e);const u=use('car');gl.uniform4f(u.uArch,...D[CABIN.id].arch);gl.uniform1f(u.uIn,D[CABIN.id].inner);CABIN.cur.bike?nearBike(CV,v,cam):CABIN.cur.nose.range(0,1)}
+  let CV=null;if(fx.cabin){CV=M4.mul(M4.persp(cam.fov,asp,.035,9),V);gl.depthRange(0,.02);sendFrame(CV,cam.e);drawCabin();gl.depthRange(.02,1);sendFrame(v.vp,cam.e);const u=use('car');gl.uniform4f(u.uArch,...D[CABIN.id].arch);gl.uniform1f(u.uIn,D[CABIN.id].inner);if(CABIN.cur.bike)nearBike(CV,v,cam);else{CABIN.cur.nose.range(0,1);if(SEAT&&SEAT.n){gl.depthRange(0,.02);const keep=FR.slice(88,96),t=1-inTun,lk=[.24*t,.24*t,.24*t,1,.42+.26*t,.42+.26*t,.42+.26*t,1];for(let i=0;i<8;i++)FR[88+i]*=lk[i];sendFrame(CV,cam.e);FR.set(keep,88);gl.uniform4fv(use('prop').uPs,PU);SEAT.range(0,1);gl.depthRange(.02,1);sendFrame(v.vp,cam.e)}}}
   const deep=inTun>.98&&!fx.exitNear;
   drawWorld(v,{cars:'hi',stat:deep?320:1000,tall:deep?0:2600,prop:Q.far,road:deep?320:1100,near:Q.near,grass:deep?0:Q.near*.75,land:deep?0:1900,imp:deep?0:1700,mtn:!deep,water:!deep,sky:true});
   if(TM.snow&&!deep)drawCarpet(cam);
@@ -209,7 +209,7 @@ function render(cam,fx){
   // 5. light shafts
   const sp=[0,1,2,3].map(i=>v.vp[i]*(cam.e[0]+S[0]*1e4)+v.vp[4+i]*(cam.e[1]+S[1]*1e4)+v.vp[8+i]*(cam.e[2]+S[2]*1e4)+v.vp[12+i]);
   gl.bindFramebuffer(gl.FRAMEBUFFER,R.volF);gl.viewport(0,0,R.vw,R.vh);
-  if(Q.vol){u=use('vol');gl.uniform1f(u.uDz,fx.cabin?.02:0);tex(14,gl.TEXTURE_2D,R.dep);gl.uniform4f(u.uSS,sp[3]>0?sp[0]/sp[3]*.5+.5:0,sp[3]>0?sp[1]/sp[3]*.5+.5:0,TM.shaft,sp[3]>0?1:0);full();u=use('soft');for(const[f,t]of[[R.vol2F,R.vol],[R.volF,R.vol2]]){gl.bindFramebuffer(gl.FRAMEBUFFER,f);tex(14,gl.TEXTURE_2D,t);gl.uniform2f(u.uK,1/R.vw,1/R.vh);full()}}else gl.clear(gl.COLOR_BUFFER_BIT);
+  if(Q.vol){u=use('vol');gl.uniform1f(u.uDz,fx.cabin?.02:0);tex(14,gl.TEXTURE_2D,R.dep);gl.uniform4f(u.uSS,sp[3]>0?sp[0]/sp[3]*.5+.5:0,sp[3]>0?sp[1]/sp[3]*.5+.5:0,TM.shaft,sp[3]>0?1:0);const vn=fx.beams?beamList(fx.beams):0;if(vn)gl.uniform4fv(u.uV,VLB);gl.uniform4f(u.uVn,vn,airK(),Q.vol>1?22:14,TM.fog?.85:TM.rain||TM.snow?.35:.25);full();u=use('soft');for(const[f,t]of[[R.vol2F,R.vol],[R.volF,R.vol2]]){gl.bindFramebuffer(gl.FRAMEBUFFER,f);tex(14,gl.TEXTURE_2D,t);gl.uniform2f(u.uK,1/R.vw,1/R.vh);full()}}else gl.clear(gl.COLOR_BUFFER_BIT);
   // 6. bloom: shrink the bright parts step by step, then blend back up
   u=use('down');let src=R.col,sw=R.w,sh=R.h;R.bl.forEach((b,i)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,b.fa);gl.viewport(0,0,b.w,b.h);tex(14,gl.TEXTURE_2D,src);gl.uniform3f(u.uK,1/sw,1/sh,i?0:TM.night?.55:1.15);full();src=b.a;sw=b.w;sh=b.h});
   u=use('up');let up=R.bl.at(-1).a,uw=R.bl.at(-1);for(let i=R.bl.length-2;i>=0;i--){const b=R.bl[i];gl.bindFramebuffer(gl.FRAMEBUFFER,b.fb);gl.viewport(0,0,b.w,b.h);tex(14,gl.TEXTURE_2D,up);tex(15,gl.TEXTURE_2D,b.a);gl.uniform3f(u.uK,1/uw.w,1/uw.h,.85);full();up=b.b;uw=b}

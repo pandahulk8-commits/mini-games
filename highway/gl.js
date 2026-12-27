@@ -55,7 +55,7 @@ const HDR=!!(gl&&gl.getExtension('EXT_color_buffer_float'));
 if(gl){gl.getExtension('OES_texture_float_linear')}
 const anisoExt=gl&&gl.getExtension('EXT_texture_filter_anisotropic');
 const aniso=(t,n=4)=>{if(anisoExt)gl.texParameterf(t,anisoExt.TEXTURE_MAX_ANISOTROPY_EXT,min(n,gl.getParameter(anisoExt.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))};
-const FRAME_FLOATS=16*6+4*14;
+const FRAME_FLOATS=16*6+4*18;
 
 function program(vs,fs,defs='',tf){
   const head='#version 300 es\n'+(HDR?'#define HDR 1\n':'')+defs+'\nprecision highp float;precision highp int;precision highp sampler2D;precision highp samplerCube;precision highp sampler2DArray;precision highp sampler2DShadow;precision highp sampler3D;\n';

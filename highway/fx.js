@@ -67,3 +67,23 @@ function drawCarpet(cam){
   if(!cam.dir)return;const st=cam.dir>0?1.5:-1.5,s0=me.s-st*2.6,u=use('carpet');for(let i=0;i<20;i++){const f=fr(s0+i*st);CPA.set([f.x,f.y,f.z,f.b],i*4);CPB.set([f.rx,f.rz,f.sl,lampAt(f.x,f.y+1,f.z)],i*4)}
   if(inside(s0,TUN,3)||inside(s0+19*st,TUN,3))return;gl.uniform4fv(u.uFa,CPA);gl.uniform4fv(u.uFb,CPB);gl.uniform4f(u.uGs,s0,st,0,0);gl.bindVertexArray(R.cpV);gl.drawElements(gl.TRIANGLES,R.cpN,gl.UNSIGNED_INT,0);
 }
+
+// ---------- light you can see in the air ----------
+// Every lamp near you sends a cone through the air. Rain, snow and fog make the air thicker, so the cones grow stronger.
+const VLB=new Float32Array(168);
+const airK=()=>TM.fog?1.05:TM.rain?.95:TM.snow?.75:.56;
+const beamPut=(n,p,reach,d,edge,core,c)=>{VLB.set([p[0],p[1],p[2],reach,d[0],d[1],d[2],edge,c[0],c[1],c[2],core],n*12)};
+function beamList(list){let n=0;const E=cam.e,night=min(1,TM.lamp),most=Q.vol>1?14:9;if(night<=0&&tunF(me.s)<.05)return 0;
+  // your own lamps: two narrow beams that start in the lamps, never a round patch
+  const own=list[0],lit=me.car.bike&&!me.key?0:TM.lamp>0?1:tunF(me.s)*.6;
+  const beam=(P,k,far,g)=>{const C=P.q.car,h=C.bike?C.lampY:C.body?lerp(C.body[1][1],C.body[1][2],.65):.9,z=C.bike?C.noseZ+.02:C.len/2-.02,p=[0,1,2].map(i=>P.p[i]+P.Q[i]*k*C.wid*.33+P.F[i]*z+P.U[i]*h*.9);beamPut(n++,p,far,V3.norm(V3.add(P.F,P.U,-.055)),.962,.9965,[.34*g,.31*g,.25*g])};
+  if(lit>0)for(const k of me.car.bike?[0]:[-1,1])beam(own,k,TM.fog?20:26,lit*(me.car.bike?1.25:.85));
+  // cars that come towards you
+  const on=list.filter(P=>!P.mine&&(TM.lamp>0||tunF(P.sd)>.4)).map(P=>{const x=P.p[0]-E[0],z=P.p[2]-E[2];return[hypot(x,z),P,x*cam.f[0]+z*cam.f[2],-(x*P.F[0]+z*P.F[2])]}).filter(q=>q[0]<95&&q[2]>-4&&q[3]>0).sort((a,b)=>a[0]-b[0]).slice(0,Q.vol>1?3:2);
+  for(const q of on)beam(q[1],0,22,1.35*smooth(95,60,q[0]));
+  // the lit side of the nearest traffic lights
+  if(night>0)for(const q of SIG){if(n>=most-4)break;const g=gapTo(q.s,me.s)*cam.dir;if(g<-3||g>85)continue;const dir=cam.dir,f=fr(q.s+dir*4.4),R=kerbR(),i='ryg'.indexOf(sigState(q)),p=at(q.s+dir*4.4,dir*R*7.25,.14).o,psi=f.psi+(dir>0?PI:0),c=cos(psi),s=sin(psi),x=R*4.35,y=5.35;
+    beamPut(n++,[p[0]+c*x+s*.2,p[1]+y+.43-i*.43,p[2]+s*x-c*.2],7,V3.norm([s,-.16,-c]),.60,.93,[[.42,.03,.015],[.36,.19,.02],[.02,.32,.12]][i].map(v=>v*night))}
+  // street lamps: a cone from the lamp down to the road
+  const jp=!!MAP.city;if(night>0)for(const[l,L]of lampSort){if(n>=most)break;if(l>105)continue;const k=night*smooth(100,24,l)*(jp?.24:.21);beamPut(n++,[L[0],L[1]-.12,L[2]],9.5,[0,-1,0],.62,.94,(jp?[1.75,1.5,1.12]:[2.3,1.42,.66]).map(v=>v*k))}
+  return n}

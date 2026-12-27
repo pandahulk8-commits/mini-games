@@ -55,33 +55,39 @@ let trip=null,offers=[],offerT=8;
 const placeS=i=>PLACES[i][0]*T.len;
 function makeOffers(){ // three people somewhere ahead who need a lift
   offers=[];const N=NAMES[MAP.id],used=new Set();let tries=0;const here=me.s||0;
-  while(offers.length<3&&tries++<60){const n=N[floor(Math.random()*N.length)],from=here+heading*(260+Math.random()*900),i=floor(Math.random()*(PLACES.length-1)),a=mod(from,T.len);if(used.has(n)||used.has(i)||inside(a,TUN,30)||inside(a,BR,20)||/TUNNEL|TÜNEL/i.test(PLACES[i][1]))continue;
-    const to=mod(placeS(i)+(PLACES[i+1][0]-PLACES[i][0])*T.len*.35,T.len);if(inside(to,TUN,30)||inside(to,BR,16))continue;const far=mod((to-a)*heading,T.len);if(far<650||far>T.len*.72)continue;used.add(n);used.add(i);offers.push({name:n,from:a,to,place:i,far,near:abs(gapTo(a,here)),fare:round((180+far*.62)/10)*10,star:(4.2+Math.random()*.8).toFixed(1),hue:Math.random()})}}
+  while(offers.length<3&&tries++<60){const n=N[floor(Math.random()*N.length)],from=here+heading*(260+Math.random()*900),i=floor(Math.random()*(PLACES.length-1)),a=mod(from,T.len);if(used.has(n)||used.has(i)||SIG.some(q=>abs(gapTo(q.s,from))<34)||inside(a,TUN,30)||inside(a,BR,20)||/TUNNEL|TÜNEL/i.test(PLACES[i][1]))continue;
+    const to=mod(placeS(i)+(PLACES[i+1][0]-PLACES[i][0])*T.len*.35,T.len);if(inside(to,TUN,30)||inside(to,BR,16)||SIG.some(q=>abs(gapTo(q.s,to))<34))continue;const far=mod((to-a)*heading,T.len);if(far<650||far>T.len*.72)continue;used.add(n);used.add(i);offers.push({name:n,from:a,to,place:i,far,near:abs(gapTo(a,here)),fare:round((180+far*.62)/10)*10,star:(4.2+Math.random()*.8).toFixed(1),hue:Math.random()})}}
 function takeTrip(o){if(mode==='race'&&!free||mode==='count'){toast(en('Pehle race khatam karo, phir sawari lena.','Finish the race first, then take a passenger.'));return}
   if(mode==='menu'||mode==='done'){if(!owned(opt.car)){opt.car=spare();menuUI()}startFree()}else if(mode==='pause'){mode='race';show()}
-  trip={...o,...talkNew(o),state:'go',t:0,hits:0,walk:0,side:MAP.right?1:-1};if(abs(gapTo(trip.from,me.s))<120)trip.from=mod(me.s+heading*260,T.len);phone_(false);tripUI();say(en(o.name+' ko lene chalo',"Go and pick up "+o.name),1.8,1)}
+  trip={...o,...talkNew(o),state:'go',t:0,hits:0,walk:0,side:kerbR()*heading};if(abs(gapTo(trip.from,me.s))<120)trip.from=mod(me.s+heading*260,T.len);phone_(false);tripUI();say(en(o.name+' ko lene chalo',"Go and pick up "+o.name),1.8,1)}
 function endTrip(ok,why){const t=trip;trip=null;$('trip').hidden=true;if(!ok){$('bub').hidden=true;bubQ=null}offerT=ok?9:14;if(ok){const rate=rateOf(t),tip=rate>4.5?round(t.fare*.35/10)*10:rate>3.5?round(t.fare*.12/10)*10:0;opt.trips++;earn(t.fare+tip,en('Sawari: ','Passenger: ')+t.name);chime(true);say('+'+rs(t.fare+tip),2.4);toast(`${t.name}: ${'★'.repeat(round(rate))}${'☆'.repeat(5-round(rate))}  ${tip?en('Tip bhi di: ','Tip: ')+rs(tip):en('Tip nahi di','No tip')}`)}else if(why)toast(why)}
 const signed=s=>{const g=gapTo(s,me.s);return g*heading};
 function tripStep(dt){
   if(!free||mode!=='race'){return}
   if(!trip){if(PH.auto&&(offerT-=dt)<0&&!me.wreck){offerT=45;makeOffers();if(offers[0]){PH.ping=offers[0];$('pn').textContent=offers[0].name+'  →  '+nice(PLACES[offers[0].place][1]);$('pf').textContent=rs(offers[0].fare);$('ping').hidden=false;beep(880,.12);beep(1175,.16,'triangle',.2,.14)}}return}
-  trip.t+=dt;const goal=trip.state==='go'||trip.state==='in'?trip.from:trip.to,g=abs(gapTo(goal,me.s));
-  if(trip.state==='go'){if(g<10&&me.v<2.4){trip.state='in';trip.walk=0;say(en('Baith rahe hain','Getting in'),1.4,1)}}
-  else if(trip.state==='in'){trip.walk+=dt/1.5;if(me.v>4)trip.walk=max(0,trip.walk-dt*2);if(trip.walk>=1){trip.state='ride';trip.t=0;trip.hits=0;beep(520,.08,'square',.06);trip.was=0;trip.gap=.5;trip.at=whereAt(me.s)}}
-  else if(trip.state==='ride'){if(g<14&&me.v<2.4){trip.state='out';trip.walk=1;bubQ=null;const L=TEMP[trip.pr||'khush'];bubble(trip.name,any(rateOf(trip)>3.3?L.bye:L.bad))}}
-  else if(trip.state==='out'){trip.walk-=dt/1.5;if(trip.walk<=0){endTrip(true);return}}
+  trip.t+=dt;const goal=trip.state==='go'||trip.state==='in'?trip.from:trip.to,g=abs(gapTo(goal,me.s));if(g>150&&!ACT.on)trip.side=kerbR()*heading; // always on your own side of the road, whichever way you drive
+  if((trip.state==='in'||trip.state==='out')&&!ACT.on)startBoard(trip.state==='in'?1:-1);
+  if(trip.state==='go'){if(g<9&&me.v<2.2&&atStop(trip.from)==='ok'&&!me.wreck){trip.state='in';startBoard(1);say(en('Baith rahe hain','Getting in'),1.4,1)}}
+  else if(trip.state==='in'){if(actStep(dt)){actOff();trip.state='ride';trip.t=0;trip.hits=0;beep(520,.08,'square',.06);trip.was=0;trip.gap=.5;trip.at=whereAt(me.s)}}
+  else if(trip.state==='ride'){if(g<9&&me.v<2.2&&atStop(trip.to)==='ok'&&!me.wreck){trip.state='out';startBoard(-1);bubQ=null;const L=TEMP[trip.pr||'khush'];bubble(trip.name,any(rateOf(trip)>3.3?L.bye:L.bad))}}
+  else if(trip.state==='out'){if(actStep(dt)){actOff();sayBye();endTrip(true);return}}
   tripUI()}
 const nice=s=>s.toLowerCase().replace(/(^|[\s-])\S/g,c=>c.toUpperCase());
-let tuiN=0;function tripUI(){if(!trip){$('trip').hidden=true;return}if(tuiN++%6&&!$('trip').hidden)return;const goal=trip.state==='go'||trip.state==='in'?trip.from:trip.to,g=signed(goal),away=abs(g),up=trip.state==='go'||trip.state==='in';$('trip').hidden=false;$('t1').textContent=up?en(trip.name+' ko uthao','Pick up '+trip.name):en(trip.name+' ko chhoro','Drop off '+trip.name);$('t2').textContent=(up?nice(PLACES[whereAt(trip.from)][1]):nice(PLACES[trip.place][1]))+(g<-20?en('  peeche reh gaya, mur jao','  is behind you, turn round'):'');$('t3').textContent=away>999?(away/1000).toFixed(1)+' km':round(away)+' m';$('tarr').style.transform=`rotate(${g<-20?180:clamp(wrapA(fr(me.s+heading*60).psi-fr(me.s).psi)*60,-70,70)}deg)`}
+let tuiN=0;function tripUI(){if(!trip){$('trip').hidden=true;return}if(tuiN++%6&&!$('trip').hidden)return;const goal=trip.state==='go'||trip.state==='in'?trip.from:trip.to,g=signed(goal),away=abs(g),up=trip.state==='go'||trip.state==='in';$('trip').hidden=false;$('t1').textContent=up?en(trip.name+' ko uthao','Pick up '+trip.name):en(trip.name+' ko chhoro','Drop off '+trip.name);$('t2').textContent=(up?nice(PLACES[whereAt(trip.from)][1]):nice(PLACES[trip.place][1]))+(g<-20?en('  peeche reh gaya, mur jao','  is behind you, turn round'):'');const hint=mode==='race'&&!holdStill()?stopHint(goal,up):'';if(hint)$('t2').textContent=hint;$('trip').classList.toggle('near',!!hint);$('t3').textContent=away>999?(away/1000).toFixed(1)+' km':round(away)+' m';$('tarr').style.transform=`rotate(${g<-20?180:clamp(wrapA(fr(me.s+heading*60).psi-fr(me.s).psi)*60,-70,70)}deg)`}
 const whereAt=s=>{const q=mod(s,T.len)/T.len;let i=PLACES.length-1;while(i>0&&PLACES[i][0]>q)i--;return i};
 // the waiting figure, the golden pin over them, and pieces that fall off the car
 function lifeProps(){const kl=ledger;const mk=(name,cap,far,draw)=>{const G=new Geo();draw(G);const c=new Copies(G.build(),2,5,cap);c.far=far;c.stretch=()=>{if(c.n)c.range(0,c.n)};PROP[name]=c;return c},O=CO;
-  mk('pin',2,900,G=>{G.mat(0,[255,190,40],.4,0,3);G.C=[46,30,4];G.lathe(O,0,0,[[0,0],[.42,.9],[.62,1.35],[.42,1.8],[0,2.0]],4,1,true);G.C=[70,46,6];for(let i=0;i<28;i++){const a=i/28*TAU,b=(i+.62)/28*TAU;G.face([cos(a)*2.0,-3.1,sin(a)*2.0],[cos(b)*2.0,-3.1,sin(b)*2.0],[cos(b)*2.35,-3.1,sin(b)*2.35],[cos(a)*2.35,-3.1,sin(a)*2.35])}});
+  // a round map pin: yellow with a person for the pick-up, green with a tick for the drop-off
+  const pin=(G,c,k)=>{const F=O;G.mat(0,c,.4,0,3);G.C=k;G.lathe(F,0,0,[[0,0],[.10,.16],[.34,.62],[.56,1.02],[.66,1.38],[.60,1.72],[.40,1.96],[0,2.06]],16);G.mat(0,[250,248,240],.5,0,3);G.C=[92,90,84];for(const m of[-1,1])G.lathe({o:[0,1.38,m*.60],r:[1,0,0],u:[0,0,m],f:[0,1,0]},0,0,[[.40,-.10],[.40,.085],[0,.095]],18);G.C=[10,8,6];for(const m of[-1,1]){if(c[0]>200){const E={o:[0,1.38,m*.70],r:[1,0,0],u:[0,1,0],f:[0,0,1]};puff(G,E,-.10,.10,.04,.24,-.02,.02,1,5);puff(G,E,-.19,.19,-.26,.02,-.02,.02,.7,5)}else{const q=(x,y)=>[x*m,1.38+y,m*.715];tube(G,[q(-.20,.0),q(-.06,-.15),q(.22,.17)],.045,6)}}};
+  mk('pin',2,1400,G=>pin(G,[255,190,40],[96,58,4]));mk('pin2',2,1400,G=>pin(G,[40,220,110],[8,86,34]));
   mk('scrap',24,160,G=>{G.mat(0,[92,94,98],.4,.6);G.face([-.5,0,-.3],[.5,.12,-.36],[.42,-.05,.34],[-.40,.10,.28]);G.face([-.40,.10,.28],[.42,-.05,.34],[.5,.12,-.36],[-.5,0,-.3]);G.mat(0,[24,24,26],.8);G.box(O,-.2,.24,-.05,.04,-.12,.14)});ledger=kl}
-function poseLife(){const g=trip?PROP['~g'+max(0,who(trip.name))]:null,p=PROP.pin,c=PROP.scrap,rd=PROP['~r'];if(!p||!rd)return;for(let i=0;i<6;i++)PROP['~g'+i].clear();rd.clear();p.clear();c.clear();const col=PAINTS[opt.paint];
-  if(trip&&free){const wait=trip.state==='go'||trip.state==='in',goal=wait?trip.from:trip.to,f=fr(goal),sd=trip.side*7.7;if(trip.state!=='ride'){const A=at(trip.state==='out'?me.s:goal,sd,.16).o,cs=toWorld(trip.side*(me.car.wid/2+.35),0,-.3),k=smooth(0,1,trip.walk),q=[0,1,2].map(i=>lerp(A[i],cs[i],k)),face=k>0&&k<1?atan2(cs[0]-A[0],-(cs[2]-A[2]))+(trip.state==='out'?PI:0):f.psi+(trip.side>0?-PI/2:PI/2)+(heading<0?0:0)+sin(T0*2)*.15;if(!(trip.state==='in'&&k>.98)){const go=k>0&&k<1;g.push([q[0],q[1],q[2],face,go?8+mod(T0*8,TAU):trip.state==='go'&&abs(gapTo(trip.from,me.s))<90?3:1,go?11:1,lampAt(...A),trip.hue])}}
-    const P0=at(goal,trip.side*5.0,3.2+(still?0:.22*sin(T0*3))).o;p.push([...P0,T0*1.6,1,1,0,.5])}
-  if(me.wreck?.land&&me.car.bike){const A=me.wreck.at;rd.push([A[0],A[1],A[2],fr(me.s).psi+(me.d>0?-PI/2:PI/2)+sin(T0*2)*.15,1,1,lampAt(...A),.6])}for(const s of scrap)c.push([...s.p,s.a,s.s*1.6,s.s*1.6*(.4+abs(cos(s.a*1.3))),.2,.3]);g?.send();rd.send();p.send();c.send()}
+function poseLife(){const g=trip?PROP['~g'+max(0,who(trip.name))]:null,p=PROP.pin,c=PROP.scrap,rd=PROP['~r'];if(!p||!rd)return;for(let i=0;i<6;i++)PROP['~g'+i].clear();rd.clear();c.clear();const col=PAINTS[opt.paint];
+  const dv=PROP['~d'],hm=PROP['~h'];dv?.clear();hm?.clear();
+  if(trip&&free){if(trip.state==='go'){const f=fr(trip.from),A=guestAt();g.push([...A,f.psi+(trip.side>0?-PI/2:PI/2)+sin(T0*.7)*.12,abs(gapTo(trip.from,me.s))<90?3:1,1,lampAt(...A),trip.hue])}
+    else if(holdStill()&&ACT.on){const q=actRow();if(!q.hid)(q.h&&hm?hm:g).push(q.r);if(!ACT.bike&&ACT.door>.01&&dv){const I=doorOf(me.id),B=flatB(),w=toW(B,[I.ex,I.hip,I.zs]),p=[...PZ.sitIn];p[8]=p[9]=.98;p[12]=p[13]=.55;p[10]=p[11]=.02;p[14]=-.55;p[2]=p[3]=.12;PU.set(p,16);dv.push([w[0],w[1]-.90,w[2],me.psi,2.3,1,lampAt(...w),.3])}}}
+  for(const w of BYE){const p=at(w.s,w.d,abs(w.d)>6.55?.16:0).o,am=min(4,round(w.v/1.3*4));PROP['~g'+w.i].push([...p,w.psi,w.v<.25?3:8+mod(w.ph,TAU),w.v<.25?1:1+2*am,lampAt(...p),.5])}
+  dv?.send();hm?.send();poseMark();
+  if(me.wreck?.land&&me.car.bike){const A=me.wreck.at;rd.push([A[0],A[1],A[2],fr(me.s).psi+(me.d>0?-PI/2:PI/2)+sin(T0*2)*.15,1,1,lampAt(...A),.6])}for(const s of scrap)c.push([...s.p,s.a,s.s*1.6,s.s*1.6*(.4+abs(cos(s.a*1.3))),.2,.3]);for(let i=0;i<6;i++)PROP['~g'+i].send();rd.send();c.send()}
 
 // ================= the phone =================
 const PH={open:false,app:'home',auto:true,ping:null,shots:[],hist:[]};
@@ -161,7 +167,7 @@ function playSong(i){
 function songTick(){const a=SONG.el;if(!a||SONG.i<0)return;const on=SONG.want&&opt.sound&&!document.hidden;if(!on&&!a.paused)a.pause();else if(on&&a.paused&&!a.ended&&a.readyState>1)a.play().catch(()=>{})}
 
 // ================= once a frame, and buttons =================
-function lifeStep(dt){stepBits(dt);tripStep(dt);if(free&&mode==='race')talkStep(dt);bubStep(dt)}
+function lifeStep(dt){stepBits(dt);tripStep(dt);sigStep(dt);byeStep(dt);if(ACT.on&&!holdStill())actOff();if(free&&mode==='race')talkStep(dt);bubStep(dt)}
 function lifeButtons(){loadSongs();
 $('phn').onclick=()=>phone_(true);$('phm').onclick=()=>phone_(true);$('phx').onclick=()=>phone_(false);$('phk').onclick=()=>openApp('home');$('ph').addEventListener('pointerdown',e=>{if(e.target===$('ph'))phone_(false)});
 $('py').onclick=()=>{$('ping').hidden=true;if(PH.ping)takeTrip(PH.ping)};$('pno').onclick=()=>{$('ping').hidden=true;offerT=40};
