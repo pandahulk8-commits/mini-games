@@ -13,15 +13,15 @@ const mpRiding=()=>MP.run&&MP.ride>=0;
 
 // ================= the room =================
 const mpPeer=c=>'hwy27-'+c.toLowerCase();
-function mpBegin(){MP.on=1;MP.keep={time:opt.time,wx:opt.wx,map:opt.map};MP.ps=[];MP.st='lobby';MP.run=0;MP.ride=-1;MP.log=[];NET.up=mpUp;NET.down=mpDown;NET.msg=mpMsg;NET.bin=mpBin;NET.note=n=>{if(!MP.host&&MP.slot<0){MP.busy=n==='wait'?en('Room ka intezar. Dost se kaho game khula rakhe…','Waiting for the room. Ask your friend to keep the game open…'):en('Mil gaya, jur rahe hain…','Found it, connecting…');mpNote()}}}
+function mpBegin(){MP.on=1;MP.keep={time:opt.time,wx:opt.wx,map:opt.map};MP.ps=[];MP.st='lobby';MP.run=0;MP.ride=-1;MP.log=[];NET.up=mpUp;NET.down=mpDown;NET.msg=mpMsg;NET.bin=mpBin;NET.note=n=>{if(!MP.host&&MP.slot<0){MP.busy=n==='side'?en('Dusre raste se jor rahe hain…','Trying another way…'):n==='wait'?en('Room ka intezar. Dost se kaho game khula rakhe…','Waiting for the room. Ask your friend to keep the game open…'):en('Mil gaya, jur rahe hain…','Found it, connecting…');mpNote()}}}
 async function mpMake(){if(MP.busy)return;if(!mpName())return;MP.busy=en('Room ban raha hai…','Making a room…');mpNote();mpBegin();MP.host=1;NET.host=true;
-  for(let i=0;i<4;i++){MP.code=netRand(5);try{await netOpen(mpPeer(MP.code));MP.slot=0;MP.ps=[{s:0,n:mpNick(),c:mpCar(),p:opt.paint,r:-1,lat:0,on:0}];MP.cfg={mode:'race',map:opt.map,time:opt.time,wx:opt.wx==='badalta'?'saaf':opt.wx};MP.busy='';mpUI();return}catch(e){if(e!=='taken')break;NET.want=false}}
+  for(let i=0;i<4;i++){MP.code=netRand(5);try{await netOpen(mpPeer(MP.code)).catch(e=>{if(e==='taken'||!NETCFG.fb)throw e});rlHost(MP.code);MP.slot=0;MP.ps=[{s:0,n:mpNick(),c:mpCar(),p:opt.paint,r:-1,lat:0,on:0}];MP.cfg={mode:'race',map:opt.map,time:opt.time,wx:opt.wx==='badalta'?'saaf':opt.wx};MP.busy='';mpUI();return}catch(e){if(e!=='taken')break;NET.want=false}}
   mpFail(mpBlocked())}
 const mpBlocked=()=>/github\.io$|^localhost$|^127\./.test(location.hostname)?en('Internet se nahi jur saka. Net check karke dobara try karo.','Could not connect. Check your internet and try again.'):en('Dosto wala option sirf game ke link par chalta hai: ','Playing with friends only works on the game link: ')+MPSITE;
 async function mpEnter(code){if(MP.busy)return;code=mpText(code,60).toUpperCase();const m=code.match(/#R=([A-Z0-9]{5})/);code=m?m[1]:code.replace(/[^A-Z0-9]/g,'');if(!mpName())return;if(code.length!==5){MP.err=en('Code 5 harfon ka hota hai.','The code has 5 letters.');mpNote();return}
   MP.err='';MP.busy=en('Jur rahe hain…','Connecting…');mpNote();mpBegin();MP.host=0;MP.code=code;MP.slot=-1;
-  try{await netOpen('hwy27g-'+netRand(14).toLowerCase())}catch{mpFail(mpBlocked());return}
-  try{MP.link=await netJoin(mpPeer(code));netSend(MP.link,{t:'hi',v:MPV,n:mpNick(),c:mpCar(),p:opt.paint})}catch(e){if(e==='stop')return;mpFail(e==='link'?en('Room mil gaya lekin phone aapas mein nahi jur sake. Dono WiFi par aa kar try karo.','Found the room, but the phones could not connect. Try with both on WiFi.'):en('Yeh room nahi mila. Code check karo, aur dost ka game khula hona chahiye.','That room was not found. Check the code, and your friend must have the game open.'))}}
+  let direct=true;try{await netOpen('hwy27g-'+netRand(14).toLowerCase())}catch{direct=false;if(!NETCFG.fb){mpFail(mpBlocked());return}}
+  try{MP.link=await netReach(mpPeer(code),code,direct);netSend(MP.link,{t:'hi',v:MPV,n:mpNick(),c:mpCar(),p:opt.paint})}catch(e){if(e==='stop')return;mpFail(e==='link'?en('Room mil gaya lekin phone aapas mein nahi jur sake. Dono WiFi par aa kar try karo.','Found the room, but the phones could not connect. Try with both on WiFi.'):en('Yeh room nahi mila. Code check karo, aur dost ka game khula hona chahiye.','That room was not found. Check the code, and your friend must have the game open.'))}}
 function mpFail(t){netClose();Object.assign(MP,{on:0,host:0,code:'',slot:-1,ps:[],busy:'',link:null,err:t});mpUI()}
 function mpName(){const i=$('mpn');if(i)opt.nick=mpText(i.value,12);if(!opt.nick){MP.err=en('Pehle apna naam likho.','Write your name first.');mpNote();i?.focus();return false}save();MP.err='';return true}
 function mpLeave(quiet){if(!MP.on)return;if(MP.host)mpCast({t:'bye'});else netSend(MP.link,{t:'bye'});const was=MP.run;netClose();mpStop();Object.assign(MP,{on:0,host:0,code:'',slot:-1,ps:[],st:'lobby',busy:'',link:null,err:'',ui:false});if(MP.keep&&opt.map===MP.keep.map){opt.time=MP.keep.time;opt.wx=MP.keep.wx}MP.keep=null;if(was||mode!=='load'){mode='menu';sky();reset();menuUI()}show();if(!quiet)toast(en('Room se nikal aaye.','You left the room.'))}
@@ -100,9 +100,11 @@ function mpLobby(){mpStop();const p=mpMe();if(p)p.on=0;MP.ui=true;mode='menu';if
 // ================= on the road =================
 const FAST=new Float32Array(16);
 // fifteen times a second: where am I and what am I doing
-function mpTick(){const now=performance.now();if(!MP.on)return;
-  if(MP.host){for(const p of MP.ps)if(p.L){if(now-(p.L.pingAt||0)>1500){p.L.pingAt=now;netSend(p.L,{t:'pi',k:now});if(++MP.seq%4===0)mpLats()}if(now-p.L.seen>15000)netDrop(p.L)}if(MP.st==='load'&&now-MP.wait>75000)mpReady(true)}
-  else if(MP.link&&now-MP.link.seen>15000){netDrop(MP.link);return}
+function mpTick(){const now=performance.now(),gap=now-(MP.tickAt||now);MP.tickAt=now;if(!MP.on)return;
+  // a phone that was busy building a country (or asleep) must not blame the others for its own silence
+  if(gap>1200)for(const L of NET.links.values())L.seen=max(L.seen,now-1000);const quiet=MP.st==='load'?70000:25000;
+  if(MP.host){for(const p of MP.ps)if(p.L){if(now-(p.L.pingAt||0)>1500){p.L.pingAt=now;netSend(p.L,{t:'pi',k:now});if(++MP.seq%4===0)mpLats()}if(now-p.L.seen>quiet)netDrop(p.L)}if(MP.st==='load'&&now-MP.wait>75000)mpReady(true)}
+  else if(MP.link&&now-MP.link.seen>quiet){netDrop(MP.link);return}
   if(!MP.run||MP.ride>=0||ACT.on&&ACT.mp===2)return;const f=fr(me.s),still_=now-(MP.stepAt||0)>400;FAST.set([MP.slot,me.tot,me.d,wrapA(me.psi-f.psi),still_?0:me.vx*f.tx+me.vz*f.tz,still_?0:me.vx*f.rx+me.vz*f.rz,still_?0:me.v,me.st,me.gas,max(me.brake||0,(me.hand||0)*.6),me.car.bike?me.lean||0:0,me.rpm,me.gear,me.car.bike?me.wh||0:0,0,0]);
   if(MP.host)for(const p of MP.ps)p.L&&netFast(p.L,FAST);else netFast(MP.link,FAST);
   if(MP.run&&me.id!==mpMe()?.c&&MP.mode==='free'&&owned(me.id))mpMine({c:me.id,p:opt.paint})}
