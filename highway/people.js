@@ -57,6 +57,13 @@ ch:[{n:'Heidi',f:1,sk:SKN.a,hr:['bun',BLN],top:['dress',[170,40,50],[250,246,236
  {n:'Noah',sk:SKN.a,hr:['quiff',LBR],top:['hood',[40,110,120],[246,240,230]],low:['wide',[58,60,66]],sh:[236,120,60],hd:['beanie',[240,200,70]],pr:'tez'},
  {n:'',sk:SKN.a,hr:['short',BRN],top:['coat',[70,80,100]],low:['suit',[50,52,58]],sh:[70,48,36],bd:'stub'},{n:'',f:1,sk:SKN.b,hr:['bob',BLK_],top:['plaid',[96,76,150]],low:['jeans',[40,44,60]],sh:[80,60,50],h:.95}]};
 const RIDER={n:'',sk:SKN.d,hr:['short',BLK_],top:['moto',[34,35,39],[206,40,40]],low:['jeans',[30,31,35]],sh:[24,24,26],hd:['helmet',[206,40,40]],h:1.02};
+FOLK.ju=[{n:'Maya',f:1,sk:SKN.d,hr:['pony',BLK_],top:['shirt',[206,186,132]],low:['wide',[104,98,66]],sh:[110,76,48],h:.97,pr:'khush'},
+ {n:'Ranger Tomas',sk:SKN.e,hr:['short',BLK_],top:['shirt',[92,112,66]],low:['wide',[84,88,58]],sh:[70,48,32],bd:'stub',h:1.02,pr:'jaldi'},
+ {n:'Nani Rosa',f:1,sk:SKN.e,hr:['bun',GRYf],top:['emb',[196,84,52],[250,214,96]],low:['skirt',[96,60,110]],sh:[90,60,40],old:1,gl:1,h:.90,pr:'dara'},
+ {n:'Leo',sk:SKN.d,hr:['quiff',BLK_],top:['tee',[240,150,40],[40,90,70]],low:['jeans',[70,82,96]],sh:[220,220,210],pr:'tez'},
+ {n:'Ines',f:1,sk:SKN.b,hr:['curly',BRN],top:['plaid',[70,120,110]],low:['wide',[150,134,96]],sh:[120,84,52],h:.96,pr:'sair'},
+ {n:'Baba Tari',sk:SKN.f,hr:['short',GRYf],top:['kameez',[222,210,176]],low:['shalwar',[200,188,150]],sh:[80,56,38],bd:'full',bc:WHTf,old:1,h:.98,pr:'kahani'},
+ {n:'',sk:SKN.d,hr:['short',BLK_],top:['shirt',[120,130,84]],low:['wide',[96,92,64]],sh:[80,56,36]},{n:'',f:1,sk:SKN.e,hr:['pony',BLK_],top:['tee',[214,92,70],[250,240,220]],low:['wide',[120,108,76]],sh:[90,64,42],h:.95}];
 FOLK.az=FOLK.us;for(const m in FOLK)NAMES[m]=FOLK[m].slice(0,6).map(c=>c.n);
 const folk=()=>FOLK[MAP.id],who=n=>folk().findIndex(c=>c.n===n);
 const HEM={shirt:.83,tee:.84,hood:.82,suit:.77,kameez:.46,emb:.48,waist:.46,dress:.44,knit:.83,denim:.86,thobe:.09,abaya:.10,puffer:.80,plaid:.82,kimono:.12,coat:.56,moto:.88},YT=1.47;

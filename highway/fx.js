@@ -34,10 +34,10 @@ function spray(list,dt){ // which wheels throw what, this frame
 const hits=[];
 function runParts(dt){
   if(!R.pt)return;const a=R.pt[R.pi],b=R.pt[1-R.pi],u=use('sim');gl.uniform4fv(u.uE,EM.e);gl.uniform4fv(u.uF,EM.f);gl.uniform4f(u.uT,R.t%60,min(dt,.05),EM.n,0);gl.uniform2f(u.uSh,...(R.psh||[0,0]));R.psh=null;
-  gl.bindVertexArray(a.step);gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK,b.tf);gl.enable(gl.RASTERIZER_DISCARD);gl.beginTransformFeedback(gl.POINTS);gl.drawArrays(gl.POINTS,0,min(R.pn,Q.lite?700:PN[tier]));gl.endTransformFeedback();gl.disable(gl.RASTERIZER_DISCARD);gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK,null);gl.bindVertexArray(null);R.pi=1-R.pi;
+  gl.bindVertexArray(a.step);gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK,b.tf);gl.enable(gl.RASTERIZER_DISCARD);gl.beginTransformFeedback(gl.POINTS);gl.drawArrays(gl.POINTS,0,min(R.pn,Q.lite?Q.lite>1?260:700:PN[tier]));gl.endTransformFeedback();gl.disable(gl.RASTERIZER_DISCARD);gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK,null);gl.bindVertexArray(null);R.pi=1-R.pi;
 }
 function drawParts(V,fx){
-  runParts(fx.dt||1/60);const u=use('part');gl.uniform3fv(u.uVel,fx.rainV);gl.uniform3f(u.uR,V[0],V[4],V[8]);gl.uniform3f(u.uU,V[1],V[5],V[9]);gl.bindVertexArray(R.pt[R.pi].show);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,min(Q.lite?700:PN[tier],R.pn));gl.bindVertexArray(null);
+  runParts(fx.dt||1/60);const u=use('part');gl.uniform3fv(u.uVel,fx.rainV);gl.uniform3f(u.uR,V[0],V[4],V[8]);gl.uniform3f(u.uU,V[1],V[5],V[9]);gl.bindVertexArray(R.pt[R.pi].show);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,min(Q.lite?Q.lite>1?260:700:PN[tier],R.pn));gl.bindVertexArray(null);
 }
 // ---------- falling rain and snow ----------
 // box, how long the shutter is open, half width in metres, least width in pixels, strength, how many (by quality)
@@ -45,7 +45,7 @@ const FALL={rain:[[[7,5.5,7],.026,.0016,.62,.80,[260,420,620]],[[20,13,20],.030,
   snow:[[[7,5.5,7],.010,.0085,.9,.85,[140,240,360]],[[20,13,20],.012,.0125,.75,.90,[700,1200,2000]],[[54,26,54],.016,.021,.62,.85,[900,1700,3000]]]};
 function drawFall(fx){
   const k=TM.snow?'snow':'rain',u=use('rain'),v=TM.snow?[.9,-1.55,.5]:[1.4,-9.4,.8];gl.uniform3fv(u.uVel,fx.rainV);gl.bindVertexArray(R.empty);
-  FALL[k].forEach(([b,sh,r,px,st,n],i)=>{if(fx.cabin&&i===0&&!CABIN.cur.bike)return;gl.uniform4f(u.uBox,...b,sh);gl.uniform4f(u.uLk,r,px*max(1,R.h/420),st,TM.snow?1:0);gl.uniform4f(u.uFall,...v,i+1);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,Q.lite?round(n[0]*.6):n[tier])});
+  FALL[k].forEach(([b,sh,r,px,st,n],i)=>{if(fx.cabin&&i===0&&!CABIN.cur.bike)return;gl.uniform4f(u.uBox,...b,sh);gl.uniform4f(u.uLk,r,px*max(1,R.h/420),st,TM.snow?1:0);gl.uniform4f(u.uFall,...v,i+1);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,Q.lite?round(n[0]*(Q.lite>1?.38:.6)):n[tier])});
   if(TM.rain){const u=use('crown'),s=me.s+(cam.dir<0?-11:cam.dir>0?11:0),f=fr(s),n=V3.norm(V3.cross([f.rx,f.b,f.rz],[f.tx,f.sl,f.tz])),q=n[1]<0?n.map(v=>-v):n;gl.uniform4f(u.uGn,...q,0);gl.uniform4f(u.uGp,f.x,f.y+.01,f.z,0);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,[180,360,700][tier])}
 }
 // ---------- lamps smeared down the wet road ----------
@@ -64,7 +64,7 @@ function drawStreaks(){if(!R.streak.n)return;R.streak.send();gl.blendFunc(gl.ONE
 // ---------- soft snow standing up from the road, with ruts pressed into it ----------
 const CPA=new Float32Array(80),CPB=new Float32Array(80);
 function drawCarpet(cam){
-  if(!cam.dir)return;const st=cam.dir>0?1.5:-1.5,s0=me.s-st*2.6,u=use('carpet');for(let i=0;i<20;i++){const f=fr(s0+i*st);CPA.set([f.x,f.y,f.z,f.b],i*4);CPB.set([f.rx,f.rz,f.sl,lampAt(f.x,f.y+1,f.z)],i*4)}
+  if(!cam.dir)return;const st=cam.dir>0?1.5:-1.5,s0=me.s-st*2.6,u=use('carpet');for(let i=0;i<20;i++){const f=fr(s0+i*st),dk=MAP.mt===6&&inside(s0+i*st,BR,3)?.32:0;CPA.set([f.x,f.y-dk,f.z,f.b],i*4);CPB.set([f.rx,f.rz,f.sl,lampAt(f.x,f.y+1,f.z)],i*4)}
   if(inside(s0,TUN,3)||inside(s0+19*st,TUN,3))return;gl.uniform4fv(u.uFa,CPA);gl.uniform4fv(u.uFb,CPB);gl.uniform4f(u.uGs,s0,st,0,0);gl.bindVertexArray(R.cpV);gl.drawElements(gl.TRIANGLES,R.cpN,gl.UNSIGNED_INT,0);
 }
 

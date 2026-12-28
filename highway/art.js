@@ -219,9 +219,9 @@ function artSheet(map){
 
 // ---------- leaves ----------
 // each picture is one small branch full of leaves; many of them, facing outward, make a crown
-const LF={broad:0,poplar:1,cedar:2,tuft:3,blossom:4,maple:5,needle:6};
+const LF={broad:0,poplar:1,cedar:2,tuft:3,blossom:4,maple:5,needle:6,blade:7,bamboo:8};
 function leafArray(){
-  const N=512,H=N/2,L=7,t=gl.createTexture();tex(7,gl.TEXTURE_2D_ARRAY,t);gl.texStorage3D(gl.TEXTURE_2D_ARRAY,9,gl.RGBA8,N,N,L);const g=canvas(N);
+  const N=512,H=N/2,L=9,t=gl.createTexture();tex(7,gl.TEXTURE_2D_ARRAY,t);gl.texStorage3D(gl.TEXTURE_2D_ARRAY,9,gl.RGBA8,N,N,L);const g=canvas(N);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
   const put=(l,f)=>{g.clearRect(0,0,N,N);f();gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,l,N,N,1,gl.RGBA,gl.UNSIGNED_BYTE,g.canvas)};
   const tone=()=>pick([[255,255,246],[250,252,228],[255,244,222],[236,252,232],[255,255,255]]);
@@ -241,6 +241,10 @@ function leafArray(){
     const b=[];for(let i=0;i<40;i++){const a=rnd()*TAU,q=pow(rnd(),.52)*206;b.push([H+cos(a)*q,H+sin(a)*q])}for(const z of[0,1,2])for(const[x,y]of b)for(let i=0;i<6;i++)bloom(x+rr(-28,28),y+rr(-28,28),rr(9,13),.56+.20*z+rr(-.05,.06))});
   put(5,spray(42,196,9,(x,y,b,k)=>{const l=rr(15,21);g.save();g.translate(x,y);g.rotate(b+rr(-1.2,1.2));g.fillStyle=rgb(tone(),k);g.beginPath();for(let i=0;i<7;i++){const a=(i-3)*.62,q=l*(1-abs(i-3)*.17);g.lineTo(cos(a-.31)*l*.34,sin(a-.31)*l*.34);g.lineTo(cos(a)*q,sin(a)*q)}g.lineTo(-l*.22,0);g.fill();g.restore()}));
   put(6,()=>{const b=[];for(let i=0;i<46;i++){const a=rnd()*TAU,q=pow(rnd(),.55)*200;b.push([H+cos(a)*q,H+sin(a)*q*.86,rnd()])}b.sort((p,q)=>p[2]-q[2]);for(const[x,y,z]of b)for(let i=0;i<34;i++){const a=rnd()*TAU,l=rr(20,36);g.strokeStyle=rgb([240,255,232],(.40+.6*z)*rr(.8,1.1));g.lineWidth=rr(1.8,3);g.beginPath();g.moveTo(x,y);g.lineTo(x+cos(a)*l,y+sin(a)*l*.9-6);g.stroke()}});
+  // one great leaf, as on a banana plant: a pale rib, fine veins, a few tears at the edge
+  put(7,()=>{const W=u=>210*pow(sin(PI*pow(clamp(u*.97+.03),.62)),.62);for(const m of[-1,1]){const cuts=[];for(let i=0;i<9;i++)cuts.push([rr(.12,.93),rr(.35,.9),rr(.004,.013)]);g.fillStyle=m<0?'#f4ffe0':'#cfe6b4';g.beginPath();g.moveTo(6,H);for(let i=0;i<=160;i++){const u=i/160;let w=W(u);for(const[c,d,q]of cuts)if(abs(u-c)<q)w*=1-d*(1-abs(u-c)/q);g.lineTo(6+u*500,H+m*w)}g.lineTo(506,H);g.fill();
+    for(let i=0;i<120;i++){const u=i/120,w=W(min(1,u+.05));g.strokeStyle=rgb([120,150,90],i%3?.9:.62);g.globalAlpha=.35;g.lineWidth=i%3?1:1.8;g.beginPath();g.moveTo(6+u*500,H);g.lineTo(6+(u+.05)*500,H+m*w*.97);g.stroke()}g.globalAlpha=1}g.strokeStyle='#fbffe6';g.lineWidth=9;g.beginPath();g.moveTo(2,H);g.lineTo(440,H);g.stroke();g.strokeStyle='#a9bf84';g.lineWidth=2;g.beginPath();g.moveTo(2,H+4);g.lineTo(440,H+3);g.stroke()});
+  put(8,spray(30,200,8,(x,y,b,k)=>leaf(x,y,rr(48,78),rr(4.5,7),b,k)));
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
   gl.generateMipmap(gl.TEXTURE_2D_ARRAY);gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);aniso(gl.TEXTURE_2D_ARRAY,4);
   for(const w of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D_ARRAY,w,gl.CLAMP_TO_EDGE);return t;

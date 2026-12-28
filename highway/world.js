@@ -15,6 +15,7 @@ const SHAPE={
   fr:{base:stretchR(t=>520+88*sin(3*t+2.6),1.30,.98)},                                                                  // three great curves
   ae:{base:t=>sup(t,850,370,4),wave:[[16,3,2.6]],wind:[[5.15,.5,20,6,0]]},                                              // two very long straights
   tr:{base:t=>oval(t)*.95,wave:[[36,2,.4],[30,5,3.4],[14,8,2]]},                                                        // rolling along the shore
+  ju:{base:t=>sup(t,640,430,2.2),wave:[[24,3,.9],[17,5,2.1]],wind:[[1.1,.6,24,8,.3],[2.9,.55,26,9,1.1],[4.6,.7,22,8,2.0]]}, // the jungle: always one more bend
   ch:{base:t=>sup(t,760,470,2.3),wave:[[16,3,.2]],wind:[[1.7,.6,30,10,0],[3.45,.5,34,8,.8],[5.4,.75,34,9,1.6]]}         // the pass: bend after bend
 };
 const shapeR=(q,t)=>{let r=q.base(t);for(const[a,n,p]of q.wave||[])r+=a*sin(n*t+p);for(const[c,w,a,n,p]of q.wind||[]){const d=wrapA(t-c);r+=a*exp(-pow(d/w,4))*sin(n*d+p)}return r};
@@ -324,19 +325,19 @@ PK.props=function(make,put,putE){
 // boulders and stones, everywhere
 function boulders(make,putE){
   const len=T.len;
-  const lump=(sd,nu)=>G=>{G.mat(M.rock,[238,230,218],.9);const id=[];for(let j=0;j<=nu;j++)for(let i=0;i<=nu*2;i++){const a=i/(nu*2)*TAU,b=j/nu*PI,x=sin(b)*cos(a),y=cos(b),z=sin(b)*sin(a),q=.74+.52*noise(x*1.7+sd+5,y*1.7+z*1.3+9)+.2*noise(x*4+sd,z*4+y*3);const p=[x*q,y*q*.78,z*q];G.A=clamp(.62+y*.45,.3,1);id.push(G.v(...p,x,y*1.2,z,(x*1.2+z)*.5,(y*1.2+z*.6)*.5))}
+  const lump=(sd,nu)=>G=>{G.mat(M.rock,MAP.stoneC||[238,230,218],.9);const id=[];for(let j=0;j<=nu;j++)for(let i=0;i<=nu*2;i++){const a=i/(nu*2)*TAU,b=j/nu*PI,x=sin(b)*cos(a),y=cos(b),z=sin(b)*sin(a),q=.74+.52*noise(x*1.7+sd+5,y*1.7+z*1.3+9)+.2*noise(x*4+sd,z*4+y*3);const p=[x*q,y*q*.78,z*q];G.A=clamp(.62+y*.45,.3,1);id.push(G.v(...p,x,y*1.2,z,(x*1.2+z)*.5,(y*1.2+z*.6)*.5))}
     for(let j=0;j<nu;j++)for(let i=0;i<nu*2;i++){const a=j*(nu*2+1)+i;G.quad(id[a],id[a+1],id[a+nu*2+2],id[a+nu*2+1])}};
   const c=make('rock',210,lump(3,6));const c3=make('rock2',210,lump(17,7));
   for(let i=0;i<2600;i++)copies(rnd()*len,s=>{const z=zone(s),lake=rnd()<.42;if(z.bridge>.05||z.flat>.05||z.bazaar>.3&&!lake||z.adda>.3&&!lake)return;const big=z.cliff>.3?1.7:1,e=lake?rr(3,24):pow(rnd(),1.6)*90+1.6,p=lake?bank(s,e):hill(s,e),k=min(rr(.18,.7)*(rnd()<.12?2.6:1)*big,e*.4+.2);if(p[1]<-1.2)return;putE(i%2?c:c3,[p[0],p[1]-k*.18,p[2]],s,rnd()*TAU,k*rr(.8,1.3),k*rr(.7,1.1))});c.seal();c3.seal();
 }
 
 // ---------- trees: a real mesh close by, a picture of that mesh far away ----------
-const TREE={poplar:0,apricot:1,cedar:2,willow:3,bush:4,grass:5,sakura:6,pine:7,maple:8,palm:9,cypress:10,plane:11,flower:12},NTREE=13;
-const TREEW=[.36,1.10,.66,1.02,1.40,1.2,1.52,1.24,1.18,.92,.26,1.02,1.7]; // how wide each picture is, against its height
+const TREE={poplar:0,apricot:1,cedar:2,willow:3,bush:4,grass:5,sakura:6,pine:7,maple:8,palm:9,cypress:10,plane:11,flower:12,jungle:13,bamboo:14,fern:15,banana:16},NTREE=17;
+const TREEW=[.36,1.10,.66,1.02,1.40,1.2,1.52,1.24,1.18,.92,.26,1.02,1.7,.96,.86,1.9,1.35]; // how wide each picture is, against its height
 // every tree is one unit tall: a bent trunk, limbs that fork, and clumps of leaves at the ends of the limbs
 function treeMesh(type){
   const keep=seed;seed=71+type*13;
-  const G=new Geo(),bark=[[150,140,124],[116,96,78],[120,88,66],[112,98,82],[104,88,70],[0,0,0],[96,74,70],[132,96,74],[118,106,94],[150,128,98],[104,88,70],[168,160,138],[90,120,60]][type];
+  const G=new Geo(),bark=[[150,140,124],[116,96,78],[120,88,66],[112,98,82],[104,88,70],[0,0,0],[96,74,70],[132,96,74],[118,106,94],[150,128,98],[104,88,70],[168,160,138],[90,120,60],[128,116,96],[122,140,62],[92,104,56],[120,132,70]][type];
   const tube=(pts,rad,seg=7)=>{G.mat(9,bark,.95,0,0);let up=[1,0,.01],last=null,acc=0;pts.forEach((p,i)=>{const a=pts[max(0,i-1)],b=pts[min(pts.length-1,i+1)],f=V3.norm(V3.sub(b,a)),r=V3.norm(V3.cross(f,up)),u=V3.cross(r,f);up=u;up=V3.norm(V3.cross(r,f));if(i)acc+=hypot(...V3.sub(p,pts[i-1]));G.A=clamp(.45+p[1]*.5,.4,.9);const row=[];for(let k=0;k<=seg;k++){const t=k/seg*TAU,c=cos(t),s=sin(t),n=[0,1,2].map(q=>r[q]*c+u[q]*s);row.push(G.v(p[0]+n[0]*rad[i],p[1]+n[1]*rad[i],p[2]+n[2]*rad[i],...n,k/seg*3,acc*14))}if(last)for(let k=0;k<seg;k++)G.quad(last[k],last[k+1],row[k+1],row[k]);last=row;up=[r[0],r[1],r[2]];up=V3.norm(V3.cross(f,V3.cross(up,f)))})};
   const curve=(a,b,sag,n=4)=>Array.from({length:n+1},(_,i)=>{const t=i/n;return[lerp(a[0],b[0],t),lerp(a[1],b[1],t)+sag*4*t*(1-t),lerp(a[2],b[2],t)]});
   const taper=(a,b,n=4)=>Array.from({length:n+1},(_,i)=>lerp(a,b,pow(i/n,.8)));
@@ -370,6 +371,16 @@ function treeMesh(type){
   if(type===TREE.flower)for(let i=0;i<15;i++){const a=i*2.39996,q=.56*sqrt((i+.4)/15),h=rr(.55,.95),x=cos(a)*q,z=sin(a)*q;G.mat(0,[74,112,46],.9);for(const[c,s]of[[1,0],[0,1]])G.face([x-.014*c,0,z-.014*s],[x+.014*c,0,z+.014*s],[x+.014*c,h,z+.014*s],[x-.014*c,h,z-.014*s]);for(const k of[-1,1]){const y=h*rr(.25,.55),b=a+k*1.4;G.face([x,y-.05,z],[x+cos(b)*.17,y+.10,z+sin(b)*.17],[x+cos(b)*.20,y+.16,z+sin(b)*.20],[x,y+.03,z])}for(let k=0;k<3;k++){const b=k/3*PI+a;card([x,h,z],.135,.135,k?V3.norm([cos(b),.55,sin(b)]):[0,1,0],.86,LF.blossom,rnd()*TAU,V3.norm([cos(b)*.3,1,sin(b)*.3]))}}
   if(type===TREE.bush)for(let i=0;i<6;i++){const a=i/5*TAU,q=i<5?.34:0;clump([cos(a)*q,i<5?.34:.52,sin(a)*q],.32,.36,11,.21,LF.broad,[0,.1,0])}
   if(type===TREE.grass)for(let i=0;i<3;i++){const a=i/3*PI;card([0,.5,0],.62,.5,[sin(a),0,-cos(a)],.72,LF.tuft,0,V3.norm([sin(a)*.3,1,-cos(a)*.3]))}
+  if(type===TREE.jungle){ // a tall forest tree: board roots, a long bare trunk, the crown high up, creepers hanging down
+    spread({fork:.57,n:6,out:.285,rise:.25,r0:.0265,layer:LF.broad,rx:.150,ry:.088,cards:13,sz:.088,sag:.035,lean:.03,flat:1.1});
+    for(let i=0;i<5;i++){const a=i/5*TAU+.3;tube([[cos(a)*.082,-.025,sin(a)*.082],[cos(a)*.044,.020,sin(a)*.044],[cos(a)*.017,.105,sin(a)*.017]],[.009,.013,.008],5)}
+    for(let i=0;i<9;i++){const a=i*2.39996,q=rr(.07,.27),x=cos(a)*q,z=sin(a)*q,y0=rr(.60,.70),y1=rr(.16,.46);tube([[x,y0,z],[x+rr(-.02,.02),lerp(y0,y1,.5),z+rr(-.02,.02)],[x+rr(-.03,.03),y1,z+rr(-.03,.03)]],[.0028,.0022,.0012],4);for(let k=0;k<4;k++){const t=.2+.22*k;card([x+rr(-.015,.015),lerp(y0,y1,t),z+rr(-.015,.015)],.026,.034,V3.norm([cos(a+k),.2,sin(a+k)]),.45,LF.poplar)}}
+    for(let i=0;i<3;i++){const a=i*2.2+1,y=rr(.30,.48);clump([cos(a)*.045,y,sin(a)*.045],.055,.05,7,.045,LF.broad,[0,y,0])}}
+  if(type===TREE.bamboo)for(let i=0;i<14;i++){const a=i*2.39996,q=.026*sqrt(i+.6),h=rr(.74,1),ln=rr(.08,.27)*(.5+q*8),b=a+rr(-.5,.5),P=t=>[cos(a)*q+cos(b)*ln*t*t,h*t*(1-.06*t*t),sin(a)*q+sin(b)*ln*t*t],pts=[];for(let k=0;k<=5;k++)pts.push(P(k/5));pts[0][1]=-.03;tube(pts,[.0085,.008,.007,.0055,.0036,.0014],5);for(let k=0;k<8;k++){const p=P(.36+.62*k/7),s=rr(.050,.082)*(k>5?.8:1);card(V3.add(p,any(),.03),s,s,V3.norm(V3.add([cos(b+k*2.1),.35,sin(b+k*2.1)],any(),.5)),.42+.5*p[1],LF.bamboo,rnd()*TAU,V3.norm([p[0]*3,.5,p[2]*3]))}}
+  // long arching leaves round a middle: ferns close to the ground, banana plants on a short stem
+  if(type===TREE.fern||type===TREE.banana){const fe=type===TREE.fern,n=fe?15:10,y0=fe?.02:.34;if(!fe)tube([[0,-.03,0],[.01,.18,0],[0,.36,.01]],[.050,.040,.026],8);
+    for(let i=0;i<n;i++){const a=i*2.39996+rr(-.2,.2),k=i/n,L=fe?lerp(.60,.98,k):lerp(.50,.72,k),up=fe?lerp(1.25,.50,k):lerp(1.35,.42,k),w0=fe?.150:.115,dr=fe?1.35:1.15;let pr=null;G.mat(fe?LF.cedar:LF.blade,[255,255,255],.8,0,1);const sd=[-sin(a),0,cos(a)],N=fe?5:6;
+      for(let j=0;j<=N;j++){const f=j/N,q=[cos(a)*L*f*(1-.12*f*up),y0+L*(up*f-dr*f*f*.62),sin(a)*L*f*(1-.12*f*up)],w=fe?w0*(1-.35*f):w0,row=[-1,0,1].map(m=>{G.A=clamp((fe?.24:.42)+.60*f+.12*(1-k),.15,1);return G.v(q[0]+sd[0]*w*m,q[1]+(fe?-abs(m)*w*.35:abs(m)*w*.28),q[2]+sd[2]*w*m,...V3.norm([sd[0]*m*(fe?.4:-.4)+cos(a)*.3,.9,sd[2]*m*(fe?.4:-.4)+sin(a)*.3]),f*.98+.01,m*.5+.5)});if(pr){G.quad(pr[0],pr[1],row[1],row[0]);G.quad(pr[1],pr[2],row[2],row[1])}pr=row}}}
   seed=keep;return G.build();
 }
 const AUTUMN=[[236,176,40],[240,150,34],[222,112,32],[250,204,70],[196,170,60]],GREEN=[[104,126,52],[122,138,60],[90,114,50],[142,146,66]],CEDAR=[[74,104,66],[86,114,68],[66,94,64]];
@@ -378,7 +389,7 @@ function buildTrees(){
   const len=T.tl,N=NTREE;
   if(!FOREST.far){const keep=ledger;ledger=null;for(let t=0;t<N;t++)FOREST.near.push(new Copies(treeMesh(t),3));
     const quad={vao:gl.createVertexArray(),quad:true};gl.bindVertexArray(quad.vao);buf(new Float32Array([-1,0,1,0,-1,1,1,1]));gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);FOREST.far=new Copies(quad,3);ledger=keep}
-  const add=(s,p,t,h,w,col)=>{const k=rr(.8,1.15),c=col.map(v=>pow(v/255*k,2.2)),row=[p[0],p[1]-.02*h,p[2],rnd()*TAU,h,w,lampAt(p[0],p[1]+3,p[2]),rnd()*TAU,...c,t];s=mod(s,len);if(t!==TREE.grass&&t!==TREE.flower&&t!==TREE.bush){const f=fr(s),d=(p[0]-f.x)*f.rx+(p[2]-f.z)*f.rz;if(abs(d)>7&&abs(d)<9.3)addOb(s,d,.34)}FOREST.near[t].add(s,row);if(t!==TREE.grass&&t!==TREE.flower)FOREST.far.add(s,row)};
+  const add=(s,p,t,h,w,col)=>{const k=rr(.8,1.15),c=col.map(v=>pow(v/255*k,2.2)),row=[p[0],p[1]-.02*h,p[2],rnd()*TAU,h,w,lampAt(p[0],p[1]+3,p[2]),rnd()*TAU,...c,t];s=mod(s,len);if(t!==TREE.grass&&t!==TREE.flower&&t!==TREE.bush&&t!==TREE.fern){const f=fr(s),d=(p[0]-f.x)*f.rx+(p[2]-f.z)*f.rz;if(abs(d)>7&&abs(d)<9.3)addOb(s,d,.34)}FOREST.near[t].add(s,row);if(t!==TREE.grass&&t!==TREE.flower&&t!==TREE.fern)FOREST.far.add(s,row)};
   MAP.trees(add);for(const c of FOREST.near)c.seal();FOREST.far.seal();
 }
 PK.trees=function(add){
@@ -423,7 +434,7 @@ function buildHills(){
   // the last row always reaches under the foot of the mountains, however far the road has swung in
   const far=i=>{const f=fr(i*st);return T.wrap?400:max(400,oval(atan2(-f.z,f.x))+345-hypot(f.x,f.z))};
   ground(G,MAP.hillRows||[0,1.2,3,6,10,15,22,31,43,58,78,104,138,182,240,310,400],cols,(i,e)=>hill(i*st,e===400?far(i):e),key('h'),tint);
-  ground(G,MAP.bankRows||[0,1.5,3.5,6.5,10,14.5,20,27,36,46],cols,(i,e)=>bank(i*st,e),key('b'),MAP.bankTint||(i=>[70,150,0]));
+  ground(G,MAP.bankRows||[0,1.5,3.5,6.5,10,14.5,20,27,36,46],cols,(i,e)=>bank(i*st,e===400?hypot(fr(i*st).x,fr(i*st).z)-WALL-4:e),key('b'),MAP.bankTint||(i=>[70,150,0]));
   // rock over the tunnel
   const n=round((TUN[1]-TUN[0]-2)/4),D=[-9.1,-6,-3,0,3,6,9.1];let pr=null;G.C=[60,255,0];G.lamp=0;
   for(let i=0;i<=n;i++){const s=lerp(TUN[0]+1,TUN[1]-1,i/n),f=fr(s),a=bank(s,0),b=hill(s,0),row=D.map((d,j)=>{const u=j/6,y=max(f.y+8.3+.5*noise(s*.2,d*.3),lerp(a[1],b[1],u)+sin(u*PI)*(2.4+3*noise(s*.09,d*.2)));return G.v(f.x+f.rx*d,y,f.z+f.rz*d,0,1,0,0,0)});if(pr){G.use('h'+floor(s/T.len*CHUNKS));for(let j=0;j<6;j++)G.quad(pr[j],pr[j+1],row[j+1],row[j])}pr=row}

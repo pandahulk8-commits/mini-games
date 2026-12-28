@@ -7,7 +7,7 @@ const PAINTS=[['Kaali',[.010,.012,.016],'#1d2126',.9],['Laal',[.46,.012,.010],'#
 const CARS=['markhor','shaheen','kaze','hachi','toofan','chiriya','sher','dala','nawab','bijli','bhanwra','titli','peeli','pari','dilbar','raja','pathan','haathi','naag','aandhi','cheeta','sultan','baaz','shola','badshah'];
 const LEVELS={asaan:{name:'Asaan',skill:.69,help:.62,wait:.24},normal:{name:'Normal',skill:.81,help:.40,wait:.13},mushkil:{name:'Mushkil',skill:.91,help:.2,wait:.05}};
 const TRAFFIC={band:{name:'Band',n:0},kam:{name:'Kam',n:7},zyada:{name:'Zyada',n:14}};
-const SMOOTHS={band:{name:'Band'},on:{name:'On'}},LOOKS={auto:{name:'Auto'},tez:{name:'Tez'},aala:{name:'Aala'}},LANGS={ur:{name:'Roman Urdu'},en:{name:'English'}},STEERS={pad:{name:'Pahiya'},teer:{name:'Teer'}},BOXES={auto:{name:'Auto'},khud:{name:'Khud'}},DMGS={on:{name:'On'},band:{name:'Band'}},BLURS={band:{name:'Band',k:0},halka:{name:'Halka',k:.35},zyada:{name:'Poora',k:1}};
+const SMOOTHS={band:{name:'Band'},on:{name:'On'},extra:{name:'Extra'}},LOOKS={auto:{name:'Auto'},tez:{name:'Tez'},aala:{name:'Aala'}},LANGS={ur:{name:'Roman Urdu'},en:{name:'English'}},STEERS={pad:{name:'Pahiya'},teer:{name:'Teer'}},BOXES={auto:{name:'Auto'},khud:{name:'Khud'}},DMGS={on:{name:'On'},band:{name:'Band'}},BLURS={band:{name:'Band',k:0},halka:{name:'Halka',k:.35},zyada:{name:'Poora',k:1}};
 const ico=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`,CLOUD='M7 18.500h10a4 4 0 0 0 .6-7.950A5.800 5.800 0 0 0 6.500 11.200 3.700 3.700 0 0 0 7 18.500z',CL2='M7 14.500h10a3.700 3.700 0 0 0 .6-7.350A5.500 5.500 0 0 0 6.700 7.700 3.450 3.450 0 0 0 7 14.500z';
 const ICON={subah:ico('<path d="M3 18.500h18M6.500 15a5.500 5.500 0 0 1 11 0M12 3.500v3M4.300 7.800l2 2M19.700 7.800l-2 2"/>'),dopahar:ico('<circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300 7 7M17 17l1.700 1.700M18.700 5.300 17 7M7 17l-1.700 1.700"/>'),shaam:ico('<path d="M3 15.500h18M7 19.500h10M6.500 15a5.500 5.500 0 0 1 11 0M12 3v4M9.800 5.200 12 7.200l2.200-2"/>'),raat:ico('<path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/>'),
   saaf:ico('<circle cx="12" cy="12" r="4.600" fill="currentColor"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400"/>'),badal:ico(`<path d="${CLOUD}" fill="currentColor"/>`),barish:ico(`<path d="${CL2}"/><path d="M8.500 17.500l-1 3M12.500 17.500l-1 3M16.500 17.500l-1 3"/>`),barf:ico('<path d="M12 2.500v19M3.800 7.250l16.400 9.500M20.200 7.250 3.800 16.750M12 6l-2.300-2.200M12 6l2.300-2.200M12 18l-2.300 2.200M12 18l2.300 2.200"/>'),dhund:ico('<path d="M4 7h13M7 11h13M3.500 15h12M8 19h12"/>'),badalta:ico('<path d="M20 11a8 8 0 0 0-14.500-3.500M4 13a8 8 0 0 0 14.500 3.500M5 3.500v4.300h4.300M19 20.500v-4.300h-4.300"/>')};
@@ -15,7 +15,7 @@ let opt={map:'pk',car:'markhor',paint:1,level:'asaan',time:'dopahar',times:{},wx
 try{const o=JSON.parse(localStorage.getItem('hunza-highway')||'{}');if(o.v!==3){delete o.time;delete o.times;delete o.cam;o.v=3}if(!o.eng){o.lang='en';o.eng=1}Object.assign(opt,o)}catch{}
 if(!CARS.includes(opt.car)&&!BIKES.includes(opt.car))opt.car='markhor';if(!PAINTS[opt.paint])opt.paint=0;if(!LEVELS[opt.level])opt.level='asaan';if(!TIMES[opt.time])opt.time='dopahar';if(!TRAFFIC[opt.traffic])opt.traffic='kam';if(!LOOKS[opt.look])opt.look='auto';if(!SMOOTHS[opt.smooth])opt.smooth='band';if(typeof opt.best!=='object'||!opt.best)opt.best={};
 // each country opens at the hour and in the weather that suits it, until you choose your own
-const FIRST={pk:['dopahar','saaf'],jp:['raat','saaf'],us:['raat','saaf'],fr:['shaam','saaf'],ae:['dopahar','saaf'],tr:['subah','saaf'],ch:['subah','barf'],az:['dopahar','saaf']};
+const FIRST={pk:['dopahar','saaf'],jp:['raat','saaf'],us:['raat','saaf'],fr:['shaam','saaf'],ae:['dopahar','saaf'],tr:['subah','saaf'],ch:['subah','barf'],az:['dopahar','saaf'],ju:['subah','barish']};
 if(!MAPS[opt.map])opt.map='pk';if(typeof opt.times!=='object'||!opt.times)opt.times={};if(typeof opt.wxs!=='object'||!opt.wxs)opt.wxs={};for(const k in FIRST){if(!TIMES[opt.times[k]])opt.times[k]=FIRST[k][0];if(!WEATHER[opt.wxs[k]])opt.wxs[k]=FIRST[k][1]}opt.time=opt.times[opt.map];opt.wx=opt.wxs[opt.map];
 if(!(opt.money>=0))opt.money=2000;for(const k of['own','log'])if(!Array.isArray(opt[k]))opt[k]=[];opt.own=opt.own.filter(id=>D[id]);for(const k of['wins','trips','mini'])if(!(opt[k]>=0))opt[k]=0;if(opt.dmg!=='band')opt.dmg='on';if(D[opt.car].price&&!opt.own.includes(opt.car))opt.car=D[opt.car].bike?'safar':'markhor';
 if(!LANGS[opt.lang])opt.lang='en';if(!BLURS[opt.mb])opt.mb='band';if(!VOXS[opt.vox])opt.vox='on';if(!GRADES[opt.grade])opt.grade='cinema';if(!STEERS[opt.steer])opt.steer='pad';if(!BOXES[opt.box])opt.box='auto';if(!(opt.cam>=0&&opt.cam<6))opt.cam=0;if(opt.sv&&typeof opt.sv!=='object')opt.sv=null;applyLang(opt.lang);
@@ -44,7 +44,7 @@ function reset(){
   ACT.k=0;  const L=LEVELS[opt.level],slot=i=>({tot:-(8+i*7.2),d:i%2?-2.5:2.5});let rs=5;const r=()=>{rs=(rs*16807)%2147483647;return rs/2147483647};
   rivals.length=0;const others=D[opt.car].bike?bikeRivals(opt.car):(MAP.rivals||CARS.slice(0,10)).filter(c=>c!==opt.car),cols=PAINTS.map((_,i)=>i).filter(i=>i!==opt.paint);
   for(let i=0;i<GRID-1;i++){const id=others[(i*7+1)%others.length],p=PAINTS[cols[(i*4+2)%cols.length]];rivals.push({...slot(i),id,car:D[id],dir:1,v:0,vd:0,a:0,yaw:0,spin:0,brake:0,name:MAP.names[i],paint:p[1],flake:p[3],css:p[2],skill:L.skill*(1.05-i*.013),bias:[-1.4,1.2,-.4,1.8,.5,-2,.9,-.8,1.5,-1.1,.2][i],push:1,hit:0,roll:0,pitch:0,end:0,plate:i%12,m:1})}
-  if(free)rivals.length=0;const p=free?{tot:12,d:MAP.right?2.6:-2.6}:slot(GRID-1),f=fr(p.tot);km=0;
+  if(free)rivals.length=0;const p=free?{tot:12,d:MAP.mid??(MAP.right?2.6:-2.6)}:slot(GRID-1),f=fr(p.tot);km=0;
   keySet(1);if(!D[opt.car].bike&&opt.cam>3)opt.cam=0;
   Object.assign(me,{id:opt.car,car:D[opt.car],tot:p.tot,s:sOf(p.tot),d:p.d,dir:1,x:f.x+f.rx*p.d,z:f.z+f.rz*p.d,psi:f.psi,vx:0,vz:0,vf:0,vl:0,w:0,st:0,gas:0,gear:1,rpm:1100,man:opt.box==='khud',shift:0,spin:0,brake:0,slip:0,roll:0,pitch:0,hand:0,end:0,a:0,rev:false,sp:null,lean:0,wh:0,ln:0,lv:0,skill:.8,push:1,bias:0,vd:0,v:0,auto:false,plate:11,m:1});
   fillRoad(0);
@@ -53,7 +53,7 @@ function reset(){
 // ordinary traffic, spread along the road ahead of a place
 function fillRoad(from){let rs=5;const r=()=>{rs=(rs*16807)%2147483647;return rs/2147483647};
   cars.length=0;const kinds=MAP.traffic,nT=MP.run?0:min(kinds.length,TRAFFIC[opt.traffic].n+(free&&opt.traffic==='kam'?3:0));
-  for(let i=0;i<nT;i++){const id=kinds[i],c=D[id],dir=i%5<3?1:-1,pp=PAINTS[floor(r()*PAINTS.length)];cars.push({id,car:c,dir,tot:from+240+i*(T.len-420)/nT+r()*40,d:0,lane:0,v:0,want:id==='rick'?10+r()*3:heavy(id)?12+r()*3:15+r()*5,yaw:0,spin:0,brake:0,paint:TPAINT[id]||pp[1],flake:.2,css:'#fff',roll:0,pitch:0,hit:0,stop:0,plate:floor(r()*11),m:heavy(id)?5:id==='rick'?.5:c.bike?.35:1,vd:0});const q=cars.at(-1);q.lane=(MAP.right?1:-1)*q.dir*(HALF-c.wid/2-.55);q.d=q.lane;q.v=q.want}
+  for(let i=0;i<nT;i++){const id=kinds[i],c=D[id],dir=i%5<3?1:-1,pp=PAINTS[floor(r()*PAINTS.length)];cars.push({id,car:c,dir,tot:from+240+i*(T.len-420)/nT+r()*40,d:0,lane:0,v:0,want:id==='rick'?10+r()*3:heavy(id)?12+r()*3:15+r()*5,yaw:0,spin:0,brake:0,paint:TPAINT[id]||pp[1],flake:.2,css:'#fff',roll:0,pitch:0,hit:0,stop:0,plate:floor(r()*11),m:heavy(id)?5:id==='rick'?.5:c.bike?.35:1,vd:0});const q=cars.at(-1);q.lane=(MAP.right?1:-1)*q.dir*(MAP.lane||HALF-c.wid/2-.55);q.d=q.lane;q.v=q.want}
 }
 // in the menu the car stands by the lake, with traffic going past behind it
 function showroom(){
@@ -98,8 +98,8 @@ function place(dt){ // where the car is along the road, and the guard rails
     if(vn>0){
       const nt=vt*(1-min(.32,vn*.026))-sign(vt)*min(abs(vt),3.2*dt),nn=-vn*.22*side;
       me.vx=f.tx*nt+f.rx*nn;me.vz=f.tz*nt+f.rz*nn;me.psi-=off*min(1,.10+vn*.05+dt*5)*(cos(off)>0?1:0);me.w*=.6;
-      if(abs(vt)>7)sparks(me.x+f.rx*side*C.wid/2,me.z+f.rz*side*C.wid/2,f,vt,min(9,1+vn*2)|0);
-      if(vn>1.4){shake=max(shake,min(.5,vn*.055));thump(min(1,vn/8));if(clock>(me.wall||0)){me.wall=clock+.35;const q=side*(cos(me.psi)*f.rx+sin(me.psi)*f.rz),l=side*(sin(me.psi)*f.rx-cos(me.psi)*f.rz);jolt(me,vn,sign(q),sign(l)*.4);hurt(vn,sign(q)*C.wid*.5*min(1,abs(q)*1.6),sign(l)*C.len*.46*smooth(.04,.35,abs(l)),vn>10&&hypot(vn,vt)>C.top*.52)}}
+      if(abs(vt)>7&&!MAP.soft)sparks(me.x+f.rx*side*C.wid/2,me.z+f.rz*side*C.wid/2,f,vt,min(9,1+vn*2)|0);
+      if(vn>1.4){shake=max(shake,min(.5,vn*.055)*(MAP.soft?.45:1));thump(min(1,vn/8)*(MAP.soft?.4:1));if(clock>(me.wall||0)&&(!MAP.soft||vn>6)){me.wall=clock+.35;const q=side*(cos(me.psi)*f.rx+sin(me.psi)*f.rz),l=side*(sin(me.psi)*f.rx-cos(me.psi)*f.rz);jolt(me,vn,sign(q),sign(l)*.4);hurt(vn,sign(q)*C.wid*.5*min(1,abs(q)*1.6),sign(l)*C.len*.46*smooth(.04,.35,abs(l)),vn>10&&hypot(vn,vt)>C.top*.52)}}
     }
   }
 }
@@ -148,7 +148,7 @@ function bump(){
 const TURN=['saaf','barish','badal','dhund'];let wxNow='saaf',work=null,workDone=false,bolt=0,boltT=9,rumble=0;
 function sky(){work=null;workDone=false;wxNow=opt.wx==='badalta'?(TURN.includes(wxNow)?wxNow:'saaf'):opt.wx;setTime(opt.time,wxNow)}
 function weather(dt){
-  if(T.wrap&&opt.wx==='badalta'&&mode==='race'){const q=mod(me.s,T.len);if(q>30&&q<90&&clock>25&&!workDone){wxNow=TURN[(TURN.indexOf(wxNow)+1)%4];setTime(opt.time,wxNow);workDone=true}else if(q>400)workDone=false} // no tunnel here: it turns under the start sign
+  if((T.wrap||MAP.soft)&&opt.wx==='badalta'&&mode==='race'){const q=mod(me.s,T.len);if(q>30&&q<90&&clock>25&&!workDone){wxNow=TURN[(TURN.indexOf(wxNow)+1)%4];setTime(opt.time,wxNow);workDone=true}else if(q>400)workDone=false} // no tunnel here: it turns under the start sign
   else if(opt.wx==='badalta'&&mode==='race'){const g=tunF(me.s);if(g>.98&&!work&&!workDone){wxNow=TURN[(TURN.indexOf(wxNow)+1)%4];work=changeSky(opt.time,wxNow);workDone=true}
     if(work){if(g<.98)for(const _ of work);if(g<.98||work.next().done)work=null}else if(g<.1)workDone=false}
   bolt=max(0,bolt-dt*2.6);if(TM.rain&&mode!=='menu'){boltT-=dt;if(boltT<0){boltT=rr(13,28);bolt=1;rumble=rr(.5,1.6)}}if(rumble>0&&(rumble-=dt)<=0)thunder();
@@ -215,10 +215,10 @@ function putCar(P,view){
   const cr=cos(P.roll),sr=sin(P.roll),cp=cos(P.pitch),sp=sin(P.pitch),Q2=comb(Q,cr,U,-sr),U1=comb(U,cr,Q,sr),F2=comb(F,cp,U1,sp),U2=comb(U1,cp,F,-sp),o=V3.add(p,U,P.lift),pt=P.mine?minePaint():null,col=pt?pt[1]:q.paint,fl=pt?pt[3]:q.flake;
   const data=[...row(Q2,U2,F2,o),...col,fl,brake,on*(.55+.45*min(1,TM.lamp+.4)),open,lamp,...P.side,q.plate||0,blink],fl2=FLEET[q.id]||needCar(q.id);
   // near cars get the full mesh; reflections and shadows always use the light one
-  if(dist<[13,24,60][tier]||P.mine){fl2.b.push(data);if(!(P.mine&&view===2))fl2.hi.push(data)}else fl2.a.push(data);
+  if(dist<(Q.lite>1?0:[13,24,60][tier])||P.mine){fl2.b.push(data);if(!(P.mine&&view===2))fl2.hi.push(data)}else fl2.a.push(data);
   if(P.mine&&me.wreck)for(const k of me.wreck.wheels){const cy=cos(k.y),sy=sin(k.y),X=[cy,0,sy],Z=[sy,0,-cy],ca=cos(k.a),sa=sin(k.a),h=k.h,wr=[...row(X.map(v=>v*(h[0]<0?-1:1)*h[4]),comb([0,1,0],ca*h[3],Z,-sa*h[3]),comb([0,1,0],sa*h[3],Z,ca*h[3]),k.p),open,lamp,...P.side],wl=FLEET.wheels[C.rim||0];wl.b.push(wr);wl.hi.push(wr)}
   if(!(P.mine&&view===2))for(const h of C.hubs){if(P.mine&&me.wreck&&me.wreck.wheels.some(k=>k.h===h))continue;const m=h[0]<0?-1:1,a=q.spin||0,ca=cos(a),sa=sin(a),t=h[5]?P.steer:0,X0=comb(Q,cos(t),F,-sin(t)),F0=comb(F,cos(t),Q,sin(t));const up=q.sp&&!me.wreck?clamp(q.sp.w[(h[2]>0?0:2)+(h[0]>0?1:0)],-.004,.03):0,c=[0,1,2].map(i=>p[i]+Q[i]*h[0]+U[i]*(h[1]+up)+F[i]*h[2]);
-    const wr=[...row(X0.map(v=>v*m*h[4]),comb(U,ca*h[3],F0,-sa*h[3]),comb(U,sa*h[3],F0,ca*h[3]),c),open,lamp,...P.side],wl=FLEET.wheels[C.rim||0];if(dist<[10,15,40][tier]){wl.b.push(wr);wl.hi.push(wr)}else wl.a.push(wr)}
+    const wr=[...row(X0.map(v=>v*m*h[4]),comb(U,ca*h[3],F0,-sa*h[3]),comb(U,sa*h[3],F0,ca*h[3]),c),open,lamp,...P.side],wl=FLEET.wheels[C.rim||0];if(dist<(Q.lite>1?P.mine?20:0:[10,15,40][tier])){wl.b.push(wr);wl.hi.push(wr)}else wl.a.push(wr)}
   if(dist<260){const w=C.wid/2,l=C.len/2;R.patch.push([...p,w,...Q,l,...F,0,brake,on,open,0]);if(on&&TM.lamp>.3&&dist<200)R.patch.push([...p,w,...Q,l,...F,0,0,TM.lamp,open,1]);if(TM.lamp>.5&&dist<70&&open>.5)lampShade(p,Q,F,w,l,C)}
 }
 // each street lamp close by throws the car's shadow away from itself; it swings round as you drive past
@@ -401,16 +401,18 @@ function menuUI(){roomBtn();mpSame();
   for(const[i,v]of[['s1',(C.top-50)/30],['s2',(C.acc-8.4)/4],['s3',(C.grip-12.6)/4]])$(i).style.transform=`scaleX(${clamp(v,.08,1)})`;
   $('paints').replaceChildren(...PAINTS.map((p,i)=>{const b=document.createElement('button');b.style.setProperty('--c',p[2]);b.setAttribute('aria-label',tx(p[0]));b.setAttribute('aria-pressed',i===opt.paint);b.onclick=()=>{opt.paint=i;save();reset();menuUI()};return b}));
   const T2=()=>{sky();if(mode==='menu')reset()};choice('times',TIMES,'time',T2);choice('times2',TIMES,'time',T2);const W2=()=>{T2();if(opt.wx==='badalta')toast('Mausam har tunnel ke baad badlega')};choice('wx',WEATHER,'wx',W2);choice('wx2',WEATHER,'wx',W2);for(const b of document.querySelectorAll('#maps button')){const on=b.dataset.m===opt.map;b.setAttribute('aria-pressed',on);if(on&&b.parentElement.dataset.at!==opt.map){b.parentElement.dataset.at=opt.map;const p=b.parentElement;p.scrollLeft=b.offsetLeft-(p.clientWidth-b.clientWidth)/2}}
- choice('levels',LEVELS,'level',()=>{if(mode==='menu')reset();else toast(en('Agli race se lagega.','This starts with your next race.'))});choice('traffic',TRAFFIC,'traffic',()=>{if(mode==='menu')reset();else fillRoad(me.tot)});choice('smooths',SMOOTHS,'smooth',()=>{quality(true);if(opt.smooth==='on')toast(en('Smooth mode on. Game ab halki chalegi.','Smooth mode is on. The game runs lighter now.'))});choice('looks',LOOKS,'look',()=>quality(true));$('looks').parentElement.classList.toggle('dim',opt.smooth==='on');choice('langs',LANGS,'lang',()=>{applyLang(opt.lang);menuUI();soundUI();fullUI();carRow();if(MP.ui)mpUI();if(mode==='pause'||MP.menu)mpMenu()});choice('steers',STEERS,'steer');choice('boxes',BOXES,'box');choice('dmgs',DMGS,'dmg',()=>{if(mode==='menu'||opt.dmg==='band')fixCar()});choice('blurs',BLURS,'mb');choice('voxs',VOXS,'vox',()=>{if(opt.vox==='band')hush()});choice('grades',GRADES,'grade',()=>colourTable(TM.look));const lk=!owned(opt.car);$('go').textContent=lk?en('Kholo  ','Unlock  ')+rs(C.price):tx('Race lagao');$('go').classList.toggle('buy',lk);$('lock').hidden=!lk;$('lock').textContent=lk?en('Band hai. Race jeet kar paise kamao.','Locked. Win races to earn the money.'):'';moneyUI();$('hud').classList.toggle('arrows',opt.steer==='teer');$('hud').classList.toggle('man',opt.box==='khud');
+ choice('levels',LEVELS,'level',()=>{if(mode==='menu')reset();else toast(en('Agli race se lagega.','This starts with your next race.'))});choice('traffic',TRAFFIC,'traffic',()=>{if(mode==='menu')reset();else fillRoad(me.tot)});choice('smooths',SMOOTHS,'smooth',()=>{quality(true);if(opt.smooth!=='band')toast(opt.smooth==='on'?en('Smooth mode on. Game ab halki chalegi.','Smooth mode is on. The game runs lighter now.'):en('Extra smooth on. Sab se halki game.','Extra smooth is on. The lightest the game can be.'))});choice('looks',LOOKS,'look',()=>quality(true));$('looks').parentElement.classList.toggle('dim',opt.smooth!=='band');choice('langs',LANGS,'lang',()=>{applyLang(opt.lang);menuUI();soundUI();fullUI();carRow();if(MP.ui)mpUI();if(mode==='pause'||MP.menu)mpMenu()});choice('steers',STEERS,'steer');choice('boxes',BOXES,'box');choice('dmgs',DMGS,'dmg',()=>{if(mode==='menu'||opt.dmg==='band')fixCar()});choice('blurs',BLURS,'mb');choice('voxs',VOXS,'vox',()=>{if(opt.vox==='band')hush()});choice('grades',GRADES,'grade',()=>colourTable(TM.look));const lk=!owned(opt.car);$('go').textContent=lk?en('Kholo  ','Unlock  ')+rs(C.price):tx('Race lagao');$('go').classList.toggle('buy',lk);$('lock').hidden=!lk;$('lock').textContent=lk?en('Band hai. Race jeet kar paise kamao.','Locked. Win races to earn the money.'):'';moneyUI();$('hud').classList.toggle('arrows',opt.steer==='teer');$('hud').classList.toggle('man',opt.box==='khud');
 }
 
 // ---------- main loop; picture quality follows what the phone can manage ----------
 let was=0,slow=0,frames=0,fpsT=0,fps=60,calm=0,cap=9,tier=1;
 const TIERS=[{cont:0,shadow:768,near:30,far:420,msaa:0,vol:1,refl:.34,bloom:4,lite:0},{cont:1,shadow:1024,near:48,far:640,msaa:0,vol:1,refl:.42,bloom:5,lite:0},{cont:1,shadow:2048,near:80,far:900,msaa:4,vol:2,refl:.6,bloom:6,lite:0}],
 // smooth mode, for phones that struggle: a small picture, few mirrors, short distances; the size still follows the speed
-SMQ={cont:0,shadow:512,near:20,far:260,msaa:0,vol:0,refl:.26,bloom:3,lite:1};
+SMQ={cont:0,shadow:512,near:20,far:260,msaa:0,vol:0,refl:.26,bloom:3,lite:1},
+// one step further, for the weakest phones: no far shadows, no mirror in the road, fewer plants and far things
+SMX={...SMQ,shadow:448,near:11,far:130,refl:.18,bloom:2,lite:2};
 function quality(reset_){
-  if(opt.smooth==='on'){tier=0;R.scale=min(devicePixelRatio||1,680/max(cv.clientWidth,cv.clientHeight));Object.assign(Q,SMQ);cap=9e9;slow=-2;calm=0;return}
+  Q.hold=0;if(opt.smooth!=='band'){const x=opt.smooth==='extra';tier=0;R.scale=min(devicePixelRatio||1,(x?540:680)/max(cv.clientWidth,cv.clientHeight));Object.assign(Q,x?SMX:SMQ);cap=9e9;slow=-2;calm=0;return}
   if(opt.look==='tez'){tier=0;R.scale=min(devicePixelRatio||1,780/max(cv.clientWidth,cv.clientHeight))}
   else if(opt.look==='aala'){tier=2;R.scale=min(devicePixelRatio||1,1800/max(cv.clientWidth,cv.clientHeight))}
   else if(reset_){tier=phone?1:2;R.scale=min(devicePixelRatio||1,(phone?1280:1600)/max(cv.clientWidth,cv.clientHeight))}
@@ -419,19 +421,19 @@ function quality(reset_){
 function tune(ms){
   frames++;fpsT+=ms;if(fpsT<700)return;fps=frames*1000/fpsT;frames=0;fpsT=0;$('fps').textContent=round(fps)+' FPS';
   if(document.hidden||mode==='pause'||PH.open||opt.look!=='auto'&&!Q.lite)return;const px=R.scale*max(cv.clientWidth,cv.clientHeight);
-  if(Q.lite){if(fps<42){calm=0;if(++slow>1&&px>(fps<30?470:540)){slow=0;cap=px*.98;R.scale*=.88}}else{slow=min(slow,0);if(fps>56&&++calm>40)cap*=1.12;if(calm>8&&px*1.08<min(cap,860)&&R.scale<(devicePixelRatio||1)){calm=0;R.scale*=1.08}}return}
+  if(Q.lite){const x=Q.lite>1,lo=x?440:540;if(fps<(Q.hold?27:42)){calm=0;if(++slow>1){if(px>(Q.hold||fps<30?x?390:470:lo)){slow=0;cap=px*.98;R.scale*=.88}else if(!Q.hold&&fps<50){Q.hold=1;slow=0}}}else if(!Q.hold&&fps<50&&px<=lo*1.03){if(++slow>3){Q.hold=1;slow=0}}else{slow=min(slow,0);if(fps>56&&++calm>40)cap*=1.12;if(calm>8&&px*1.08<min(cap,x?680:860)&&R.scale<(devicePixelRatio||1)){calm=0;R.scale*=1.08}}return}
   if(fps<(px>1020||tier===2?37:27)){calm=0;if(++slow>1){slow=0;cap=px*.98;if(tier===2){tier=1;Object.assign(Q,TIERS[1])}else if(px>1020)R.scale*=.92;else if(tier===1){tier=0;Object.assign(Q,TIERS[0])}else if(px>700)R.scale*=.90;else{Object.assign(Q,SMQ);cap=9e9;slow=-2;toast(en('Phone par bhaari thi, smooth mode lag gaya.','Smooth mode turned on for this phone.'))}}}
   else{slow=min(slow,0);if(fps>54&&++calm>6&&px*1.08<min(cap,phone?1600:1800)&&R.scale<(devicePixelRatio||1)){calm=0;R.scale*=1.08}}
 }
 function frame(now){
-  requestAnimationFrame(frame);const ms=clamp(now-was,0,250);was=now;if(mode==='load')return;
-  const dt=min(.1,ms/1000);readInput();if(mode!=='pause'&&(!PH.open||MP.run)){weather(dt);const n=max(1,ceil(dt/.0125)),k=slowT();for(let i=0;i<n;i++)step(dt*k/n);draw(dt);if(!$('hud').hidden&&(!Q.lite||R.tick&1))hud()}
+  requestAnimationFrame(frame);if(Q.hold&&mode!=='load'&&now-was<30)return;const ms=clamp(now-was,0,250);was=now;if(mode==='load')return;
+  const dt=min(.1,ms/1000);readInput();if(mode!=='pause'&&(!PH.open||MP.run)){weather(dt);const n=max(1,ceil(dt/.0125)),k=slowT();for(let i=0;i<n;i++)step(dt*k/n);draw(dt);if(!$('hud').hidden&&(!Q.lite||(Q.lite>1?R.tick%3===0:R.tick&1)))hud()}
   sounds();tune(ms);
 }
 const progress=(p,t)=>{$('bar').style.transform=`scaleX(${p})`;if(t)$('note').textContent=tx(t)+(LANG==='en'?'…':' ban rahe hain');return new Promise(r=>setTimeout(r,16))};
 async function load(id){ // build a place, then open the menu there
   mode='load';$('ltitle').textContent=booted?MAPS[id].name:'Highway';$('loading').dataset.m=id==='pk'?'pk':id==='jp'||id==='us'?'jp':'pk';$('loading').hidden=false;$('menu').hidden=true;await new Promise(r=>setTimeout(r,40));
-  await buildWorld(id,progress);if(T.wrap)me.s=T.from;await progress(.97,'Aasman aur roshni');sky();parked=null;free=false;makeMap();mode='menu';slow=-4;reset();menuUI();show();{const S=$('maps'),b=S.querySelector(`[data-m=${id}]`);if(b)S.scrollLeft=b.offsetLeft-(S.clientWidth-b.offsetWidth)/2}$('bar').style.transform='scaleX(1)';$('loading').hidden=true;was=performance.now();
+  await buildWorld(id,progress);if(MAP.sight&&opt.look==='auto'&&!Q.lite)R.scale=min(R.scale,1000/max(cv.clientWidth,cv.clientHeight));if(T.wrap)me.s=T.from;await progress(.97,'Aasman aur roshni');sky();parked=null;free=false;makeMap();mode='menu';slow=-4;reset();menuUI();show();{const S=$('maps'),b=S.querySelector(`[data-m=${id}]`);if(b)S.scrollLeft=b.offsetLeft-(S.clientWidth-b.offsetWidth)/2}$('bar').style.transform='scaleX(1)';$('loading').hidden=true;was=performance.now();
 }
 let booted=false;
 async function travel(id){if(MP.on&&!MP.run){mpTravel(id);return}if(id===opt.map||mode!=='menu')return;save();opt.map=id;opt.time=opt.times[id];opt.wx=opt.wxs[id];save();try{await load(id)}catch(e){fail(e)}}

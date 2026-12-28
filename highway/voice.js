@@ -149,7 +149,10 @@ const VLINE=[
 ['Wada poora kiya! Zabardast!','وعدہ پورا کیا! زبردست!'],
 ['Ab aaya na sukoon. Shukriya.','اب آیا نا سکون۔ شکریہ۔'],
 ['Aap ne to haan kaha tha...','آپ نے تو ہاں کہا تھا۔'],
-['Haha, abhi tak to ek bhi nahi jeeti!','ہاہا، ابھی تک تو ایک بھی نہیں جیتی!']];
+['Haha, abhi tak to ek bhi nahi jeeti!','ہاہا، ابھی تک تو ایک بھی نہیں جیتی!'],
+['Baans ek din mein ek meter tak barh sakta hai.','بانس ایک دن میں ایک میٹر تک بڑھ سکتا ہے۔'],
+['Haathi pairon se bhi awaaz mehsoos karte hain.','ہاتھی پیروں سے بھی آواز محسوس کرتے ہیں۔'],
+['Totay apas mein ek dusre ko naam se bulate hain.','طوطے آپس میں ایک دوسرے کو نام سے بلاتے ہیں۔']];
 const VMAP=new Map(VLINE.map(([k,u],i)=>[k,{i,u}])),VOXS={on:{name:'On'},band:{name:'Band'}};
 const VOX={list:[],bad:0,cur:0,busy:false,clips:new Map(),noClip:0,src:null,seen:0};
 const tts=window.speechSynthesis||null;

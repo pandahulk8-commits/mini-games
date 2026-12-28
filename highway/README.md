@@ -2,7 +2,7 @@
 
 3D car game jo browser mein chalti hai. Koi app ya library install nahi karni.
 
-- 7 jagahen: Pakistan, Japan, New York, Paris, Dubai, Istanbul, Switzerland
+- 9 jagahen: Pakistan, Japan, New York, Paris, Dubai, Istanbul, Switzerland, Arizona, Jungle (kachcha raasta)
 - 25 gaariyan: 10 pehle din se free, 15 race ke paison se khulti hain
 - Race, ya bagair race ke bas gaari chalao
 - Barish, barf, dhund, din aur raat

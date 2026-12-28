@@ -6,7 +6,7 @@
 // Grip and speed never read any of this: it is only how the car sits and moves.
 const SOFT={sher:1.75,dala:1.7,nawab:1.6,chiriya:1.35,rick:1.5,van:1.4,bus:1.7,pathan:1.7,haathi:1.8,dilbar:1.6,raja:1.7,sultan:1.6,bhanwra:1.4,peeli:1.55,shola:.72,baaz:.72,shaheen:.75,badshah:.78,cheeta:.8,aandhi:.85,naag:.85};
 const joltS=(s)=>inside(mod(s,T.len),BR)?.016*smooth(.55,.1,abs(mod(s,17)-1)):0;
-const roadBump=(s,d)=>.0065*sin(s*.27+1)+.0055*sin(s*.61+d*.7)+.0030*sin(s*2.3+d*2.1)*sin(s*.13)+smooth(5.2,6.1,abs(d))*.011*sin(s*3.1)+joltS(s);
+const roadBump=(s,d)=>.0065*sin(s*.27+1)+.0055*sin(s*.61+d*.7)+.0030*sin(s*2.3+d*2.1)*sin(s*.13)+smooth(5.2,6.1,abs(d))*.011*sin(s*3.1)+joltS(s)+(MAP.rough_?.016*sin(s*.83+d)*sin(s*.21+2)+.011*sin(s*1.7+d*1.3)+.007*sin(s*3.9+d*.8):0);
 function springs(q,dt,s,d,dir,v,along,lat){
   const S=q.sp||(q.sp={h:0,hv:0,p:0,pv:0,r:0,rv:0,w:[0,0,0,0]});if(dt<=0)return;const C=q.car,soft=SOFT[q.id]||(heavy(q.id)?1.7:C.kg?.75+.38*C.kg/170:1),bk=C.bike?1.9:1,k=185/soft,c=2*.27*sqrt(k),a=C.len*.30,b=C.wid*.42,go=still?0:min(1,v/7)*(1.2+.45*soft);
   let H=0,P=0,R_=0;
