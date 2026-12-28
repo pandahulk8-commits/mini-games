@@ -25,6 +25,8 @@ function netDrop(L){if(L.gone)return;L.gone=true;if(NET.links.get(L.id)===L)NET.
 const netSend=(L,m)=>{if(L?.a?.readyState==='open')try{L.a.send(JSON.stringify(m))}catch{}},netFast=(L,f)=>{if(L?.b?.readyState==='open'&&L.b.bufferedAmount<8000)try{L.b.send(f)}catch{}};
 const netCands=async L=>{for(const c of L.cand.splice(0))try{await L.pc.addIceCandidate(c)}catch{}};
 async function netSignal(m){const p=m.payload||{},L=NET.links.get(m.src),k=String(p.connectionId||'').slice(3,40);
+  // the host's page was closed by the phone and is open again: do not wait for the old line to run dry, knock at once
+  if(p.back){if(L&&!NET.host)netDrop(L);return}
   if(m.type==='OFFER'){if(!NET.host||!p.sdp||typeof m.src!=='string')return;if(L){if(L.k===k)return;netDrop(L)}if(NET.links.size>8)return;const N=netLink(m.src,k);NET.links.set(m.src,N);N.pc.ondatachannel=e=>netChan(N,e.channel);await N.pc.setRemoteDescription(p.sdp);await netCands(N);await N.pc.setLocalDescription(await N.pc.createAnswer());netSig('ANSWER',m.src,{sdp:N.pc.localDescription.toJSON(),type:'data',connectionId:'dc_'+k});return}
   if(m.type==='EXPIRE'){NET.gone=performance.now();NET.note?.('wait');return}
   if(!L||k!==L.k)return;if(m.type==='ANSWER'){if(L.pc.signalingState!=='have-local-offer')return;await L.pc.setRemoteDescription(p.sdp);await netCands(L);NET.note?.('near')}else if(m.type==='CANDIDATE'&&p.candidate){if(L.pc.remoteDescription)try{await L.pc.addIceCandidate(p.candidate)}catch{}else L.cand.push(p.candidate)}}

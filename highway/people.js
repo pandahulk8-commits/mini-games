@@ -132,7 +132,7 @@ function folkMesh(c,ci,o={}){
   const sit=o.sit,J={};
   // where every joint is
   const sw=f?.150:.180,by=.90;let place=null;
-  if(sit){const b=sit,hip=[0,b.hip[1]/kh+.060,(b.hip[2]-.335)/kh],a=.10+min(SIT[b.id][0],.8)*.34;J.T=tilt(hip,a);place=p=>loc(J.T,p[0],p[1]-by,p[2]);const h=loc(J.T,0,1.61-by,.010);J.H={...tilt(h,a*.35)}}else{place=p=>p;J.H=tilt([0,f?1.600:1.625,.010],0)}
+  if(sit){const b=sit,hip=[0,(b.hip[1]+(b.pu||0))/kh+.060,(b.hip[2]-.335)/kh],a=.10+min(SIT[b.id][0],.8)*.34;J.T=tilt(hip,a);place=p=>loc(J.T,p[0],p[1]-by,p[2]);const h=loc(J.T,0,1.61-by,.010);J.H={...tilt(h,a*.35)}}else{place=p=>p;J.H=tilt([0,f?1.600:1.625,.010],0)}
   const TT_={p:p=>place(p),v:n=>sit?[0,1,2].map(i=>J.T.r[i]*n[0]+J.T.u[i]*n[1]+J.T.f[i]*n[2]):n};
   // ---- torso: a front with its own picture and a plain back
   const R=f?[[1.475,.050,.048,.000],[1.440,.092,.066,-.004],[1.405,.140,.082,-.004],[1.32,.156,.100,.002],[1.22,.150,.120,.014],[1.09,.124,.096,.006],[.96,.158,.112,-.002],[.86,.168,.118,-.004]]:[[1.475,.058,.054,-.002],[1.447,.112,.076,-.006],[1.412,.164,.095,-.006],[1.33,.186,.114,.002],[1.22,.180,.120,.006],[1.09,.166,.112,.008],[.96,.170,.114,.002],[.86,.174,.116,-.002]];
@@ -149,7 +149,7 @@ function folkMesh(c,ci,o={}){
   W=0;plain(c.sk,.6);const nr=f?.040:.050;tube(G,[[0,1.40,-.004],[0,1.475,.0],[0,1.545,.006]],[nr*1.12,nr,nr*.98],lo?6:12);TR=null;
   // ---- arms and hands
   const slim=f?.84:1,puffy=K==='puffer'?1.34:K==='kimono'||K==='abaya'?1.25:K==='coat'||K==='hood'||K==='denim'?1.12:1,short=K==='tee'||K==='dress'&&c.n!=='Layla'&&c.n!=='Heidi',swk=sw*loose;
-  for(const m of[-1,1]){let s,e,w;if(sit){s=place([m*swk*.96,1.366,-.004]);w=[m*.150,sit.hip[1]/kh+.165,(sit.hip[2]-.115)/kh];e=limbK(s,w,.265,.250,[m*.9,-.75,-.25])}else{s=[m*swk*.96,1.366,-.004];e=[m*(swk+.056),1.120,-.020];w=[m*(swk+.066),.885,.030]}
+  for(const m of[-1,1]){let s,e,w;if(sit){s=place([m*swk*.96,1.366,-.004]);w=[m*.150,(sit.hip[1]+(sit.pu||0)*.5)/kh+.165,(sit.hip[2]-.115)/kh];e=limbK(s,w,.265,.250,[m*.9,-.75,-.25])}else{s=[m*swk*.96,1.366,-.004];e=[m*(swk+.056),1.120,-.020];w=[m*(swk+.066),.885,.030]}
     W=sit?0:.3;const L=(a,b,t)=>V3.add(a,V3.sub(b,a),t),sr=[.058,.054,.047,.043,.036].map(v=>v*slim*puffy),fr_=K==='abaya'||K==='kimono'?1.7:K==='kameez'||K==='emb'||K==='waist'||K==='thobe'?1.22:1;
     const in_=(x,y)=>sit?place([m*x,y,-.004]):[m*x,y,-.004],i0=in_(swk*.52,1.404),i1=in_(swk*.82,1.390),slee=()=>cloth(tc);
     if(short){slee();tube(G,[i0,i1,L(s,e,.06),L(s,e,.24),L(s,e,.50)],[.024,.040,.0505,.0560,.0580].map(v=>v*slim),lo?5:11);plain(c.sk,.6);tube(G,[L(s,e,.34),L(s,e,.7),e,L(e,w,.35),L(e,w,.9),w],[.044,.040,.037,.036,.026,.025].map(v=>v*slim),lo?5:10)}

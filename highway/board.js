@@ -30,7 +30,7 @@ function putDoor(P){DRU.fill(0);if(ACT.door<.004||me.car.bike||me.wreck)return;c
 // each: [time, x, y, z of the hip, turn, pose, door, helmet on]
 function carSteps(I,sd){const S=PZ,i=-sd*PI/2,o=sd*PI/2,x=sd*I.xo,g=.90;return[[0,x+sd*.46,g,I.z0+.14,i,S.stand,0],[.34,x+sd*.44,g,I.z0+.14,i,S.reach,0],[.50,x+sd*.45,g,I.z0+.12,i,S.reach,.08],[1.05,x+sd*.66,g,I.z0-.26,i*.9,S.pull,1.10],[1.62,x+sd*.38,g,I.zs-.02,o*.55,S.duck,1.14],[1.98,sd*(I.ex+.36),lerp(I.hip,g,.50),I.zs,o*.92,S.crouch,1.14],[2.34,sd*(I.ex+.20),I.hip+.03,I.zs+.02,o*.95,S.sitOut,1.14],[3.00,sd*I.ex,I.hip,I.zs,0,S.sitIn,1.14],[3.25,sd*I.ex,I.hip,I.zs,0,nf(sd>0?1:0,{...IN_,an:.62,aon:.95,en:.35,sl:-.10}),1.10],[3.66,sd*I.ex,I.hip,I.zs,0,nf(sd>0?1:0,{...IN_,an:.75,aon:.25,en:.95}),0],[3.95,sd*I.ex,I.hip,I.zs,0,S.sitIn,0]]}
 const IN_={tn:1.82,tf:1.84,on:.05,of:.05,kn:1.05,kf:1.05,lean:-.22,af:.12,ef:.88,aof:-.06};
-function bikeSteps(b,sd,c){const n=sd<0?1:0,k=c.h||1,sy=(b.hip[1]+.060*k)*1.0-.07,z=b.hip[2]-.335,long=HEM[c.top[0]]<.7,up=max(1.0,sy+.20),g=.90,hat=nf(n,{an:2.35,af:2.35,aon:.10,aof:.10,en:1.55,ef:1.55,hp:.12}),hold=nf(n,{an:.75,aon:.55,en:.45,lean:.14});
+function bikeSteps(b,sd,c){const n=sd<0?1:0,k=c.h||1,sy=b.hip[1]+(b.pu||0)+.060*k-.07,z=b.hip[2]-.335,long=HEM[c.top[0]]<.7,up=max(1.0,sy+.20),g=.90,hat=nf(n,{an:2.35,af:2.35,aon:.10,aof:.10,en:1.55,ef:1.55,hp:.12}),hold=nf(n,{an:.75,aon:.55,en:.45,lean:.14});
   return[[0,sd*.66,g,z,0,PZ.stand,0,0],[.40,sd*.66,g,z,0,hat,0,0],[.62,sd*.66,g,z,0,hat,0,1],[.98,sd*.60,g,z-.02,0,hold,0,1],[1.42,sd*.42,up,z-.06,0,nf(n,{an:.80,aon:.35,en:.6,lean:.20,sl:-.16,on:long?.95:1.28,tn:.12,kn:long?.95:.60,of:-.10,kf:.06}),0,1],[1.86,sd*.08,sy+.17,z-.02,0,nf(n,{an:.85,en:.7,af:.6,ef:.7,lean:.18,on:long?.60:.82,tn:.80,kn:1.00,tf:.42,of:.26,kf:.50}),0,1],[2.32,0,sy,z,0,nf(n,{tn:1.00,tf:1.00,on:.40,of:.40,kn:1.28,kf:1.28,an:.86,af:.86,en:.92,ef:.92,aon:-.06,aof:-.06,lean:.16}),0,1],[2.45,0,sy,z,0,nf(n,{tn:1.00,tf:1.00,on:.40,of:.40,kn:1.28,kf:1.28,an:.86,af:.86,en:.92,ef:.92,aon:-.06,aof:-.06,lean:.16}),0,1]]}
 const flatB=()=>{const P=pose(me,true);return me.car.bike?{o:P.fp,Q:P.fQ,U:V3.cross(P.fQ,P.fF),F:P.fF,P}:{o:P.p,Q:P.Q,U:P.U,F:P.F,P}};
 const toL=(B,p)=>{const d=V3.sub(p,B.o);return[V3.dot(d,B.Q),V3.dot(d,B.U),V3.dot(d,B.F)]},toW=(B,p)=>[0,1,2].map(i=>B.o[i]+B.Q[i]*p[0]+B.U[i]*p[1]+B.F[i]*p[2]);
@@ -40,11 +40,12 @@ function railAt(s,sd){s=mod(s,T.len);if(inside(s,TUN,0))return false;const p=s/T
 const waitD=s=>trip.side*(railAt(s,trip.side)?6.62:7.35),guestAt=()=>at(trip.from,waitD(trip.from),.16).o;
 // is the vehicle standing where someone can get in or out?
 function atStop(goal){const g=gapTo(goal,me.s)*heading;if(abs(g)>8.5)return g>0?'on':'back';return trip.side*(7.2-0)-me.d>0===trip.side>0&&abs(trip.side*7.2-me.d)<6.6?'ok':'side'}
-function startBoard(dir,o){const B=flatB(),bike=!!me.car.bike,i=o?o.i:max(0,who(trip.name)),c=folk()[i],A=ACT;Object.assign(A,{on:1,dir,t:0,who:i,bike,door:0,helm:0,k:0,said:0,ph:0,mp:o?o.mp:0});
+function startBoard(dir,o){const B=flatB(),bike=!!me.car.bike,i=o?o.i:max(0,who(trip.name)),c=folk()[i],A=ACT;Object.assign(A,{on:1,dir,t:0,who:i,bike,door:0,helm:0,k:ACT.bike===bike?ACT.k:0,said:0,ph:0,mp:o?o.mp:0});
   let g=toL(B,o?o.p:guestAt()),sd=bike?(sign(g[0])||-1):-1;A.sd=sd;A.K=bike?bikeSteps(BK[me.id],sd,c):carSteps(doorOf(me.id),sd);A.end=A.K.at(-1)[0];if(bike)helmetFor(i);
   const k0=A.K[0],goal=[k0[1],0,k0[3]],L=me.car.len/2,w=bike?.62:doorOf(me.id).xo+.55,pts=[g];if(g[0]*sd<w-.1&&sign(g[0])!==sd){const zf=dir>0?L+.75:-(L+.85);if(abs(g[2])<L+.5||g[2]*zf<0)pts.push([-sd*(w+.1),0,zf]);pts.push([sd*w,0,zf])}pts.push(goal);if(dir<0)pts.reverse();
-  A.path=pts;A.len=0;for(let j=1;j<pts.length;j++)A.len+=hypot(pts[j][0]-pts[j-1][0],pts[j][2]-pts[j-1][2]);A.v=clamp(A.len/2.2,1.7,3.1);A.way=0;A.phase=dir>0?(A.len>.3?'walk':'do'):'do';if(dir<0)A.t=A.end;A.B=B}
-const actOff=()=>{ACT.on=0;ACT.mp=0;ACT.door=0;ACT.k=0};
+  A.path=pts;A.len=0;A.yw=undefined;A.yf=undefined;for(let j=1;j<pts.length;j++)A.len+=hypot(pts[j][0]-pts[j-1][0],pts[j][2]-pts[j-1][2]);A.v=clamp(A.len/2.2,1.7,3.1);A.way=0;A.phase=dir>0?(A.len>.3?'walk':'do'):'do';if(dir<0)A.t=A.end;A.B=B}
+// the camera is not cut off here: it glides back by itself (boardView)
+const actOff=hard=>{ACT.on=0;ACT.mp=0;ACT.door=0;if(hard)ACT.k=0};
 const holdStill=()=>ACT.on&&(ACT.mp||trip)&&(ACT.mp||trip.state==='in'||trip.state==='out');
 function actStep(dt){const A=ACT;if(!A.on)return false;if(!trip&&!ACT.mp||me.wreck||!free){actOff();return false}
   A.cam+=dt;const B=A.B=flatB();
@@ -55,11 +56,18 @@ function actStep(dt){const A=ACT;if(!A.on)return false;if(!trip&&!ACT.mp||me.wre
   return false}
 // where the person is now: fills the pose for the shader and returns the row to draw
 function actRow(){const A=ACT,B=A.B||flatB(),K=A.K,c=folk()[A.who];
-  if(A.phase==='walk'){let w=min(A.way,A.len-.001),j=1;const P=A.path;for(;j<P.length-1;j++){const l=hypot(P[j][0]-P[j-1][0],P[j][2]-P[j-1][2]);if(w<l)break;w-=l}const a=P[j-1],b=P[j],l=max(.01,hypot(b[0]-a[0],b[2]-a[2])),u=clamp(w/l),p=toW(B,[lerp(a[0],b[0],u),0,lerp(a[2],b[2],u)]);p[1]=groundAt(p);const yaw=me.psi+atan2(b[0]-a[0],b[2]-a[2]);if(A.yw===undefined||A.way<.05)A.yw=yaw;A.yw+=wrapA(yaw-A.yw)*.16;const am=A.v>2.3?5:4;A.door=0;return{r:[...p,A.yw,8+mod(A.way*(A.v>2.3?3.7:4.5),TAU),1+2*am,lampAt(...p),.5],h:0}}
-  A.yw=undefined;let i=0;while(i<K.length-2&&K[i+1][0]<A.t)i++;const a=K[i],b=K[i+1],u=smooth(0,1,clamp((A.t-a[0])/(b[0]-a[0]))),L=[1,2,3].map(k=>lerp(a[k],b[k],u)),ps=mixP(a[5],b[5],u);A.door=lerp(a[6],b[6],u);const mv=hypot(b[1]-a[1],b[3]-a[3]);if(mv>.15&&abs(b[2]-a[2])<.05&&!A.bike){const q=sin(u*PI*(mv>.4?3:2))*.34*sin(u*PI);ps[0]+=q;ps[1]-=q;ps[4]+=max(0,-q)*1.2;ps[5]+=max(0,q)*1.2}
-  PU.set(ps,0);const o=toW(B,[L[0],0,L[2]]),lift=smooth(.86,.90,L[1])*(groundAt(o)-o[1]),w=toW(B,L);w[1]+=lift*(A.bike&&A.t>1?0:1)-.90;return{r:[...w,me.psi+lerp(a[4],b[4],u),2,1,lampAt(...w),.5],hid:!A.bike&&A.t>3.4&&A.door<.45,h:A.helm=b[7]&&(u>.0||a[7])&&A.t>.5?1:0}}
+  if(A.phase==='walk'){let w=min(A.way,A.len-.001),j=1;const P=A.path;for(;j<P.length-1;j++){const l=hypot(P[j][0]-P[j-1][0],P[j][2]-P[j-1][2]);if(w<l)break;w-=l}const a=P[j-1],b=P[j],l=max(.01,hypot(b[0]-a[0],b[2]-a[2])),u=clamp(w/l),p=toW(B,[lerp(a[0],b[0],u),0,lerp(a[2],b[2],u)]);p[1]=groundAt(p);const yaw=me.psi+atan2(b[0]-a[0],b[2]-a[2]);if(A.yw===undefined)A.yw=trip&&!A.mp?fr(trip.from).psi+(trip.side>0?-PI/2:PI/2):yaw;const tn=performance.now(),td=min(.1,(tn-(A.yt||tn))/1000);A.yt=tn;A.yw+=wrapA(yaw-A.yw)*(1-exp(-td*9));A.yf=A.yw;const am=max(1,min(A.v>2.3?5:4,ceil(A.way/.10),ceil((A.len-A.way)/.09)));A.door=0;return{r:[...p,A.yw,8+mod(A.way*(A.v>2.3?3.7:4.5),TAU),1+2*am,lampAt(...p),.5],h:0}}
+  let i=0;while(i<K.length-2&&K[i+1][0]<A.t)i++;const a=K[i],b=K[i+1],u=smooth(0,1,clamp((A.t-a[0])/(b[0]-a[0]))),L=[1,2,3].map(k=>lerp(a[k],b[k],u)),ps=mixP(a[5],b[5],u);A.door=lerp(a[6],b[6],u);const mv=hypot(b[1]-a[1],b[3]-a[3]);if(mv>.15&&abs(b[2]-a[2])<.05&&!A.bike){const q=sin(u*PI*(mv>.4?3:2))*.34*sin(u*PI);ps[0]+=q;ps[1]-=q;ps[4]+=max(0,-q)*1.2;ps[5]+=max(0,q)*1.2}
+  PU.set(ps,0);const o=toW(B,[L[0],0,L[2]]),lift=smooth(.86,.90,L[1])*(groundAt(o)-o[1]),w=toW(B,L);w[1]+=lift*(A.bike&&A.t>1?0:1)-.90;let yw=me.psi+lerp(a[4],b[4],u);if(A.dir>0&&A.yf!==undefined&&A.t<.45)yw=A.yf+wrapA(yw-A.yf)*smooth(0,.45,A.t);return{r:[...w,yw,2,1,lampAt(...w),.5],hid:!A.bike&&A.t>3.4&&A.door<.45,h:A.helm=b[7]&&(u>.0||a[7])&&A.t>.5?1:0}}
 // the same person again, now wearing a helmet
 function helmetFor(i){const k=MAP.id+i;if(PROP['~h']&&PROP['~h'].key===k)return;const kl=ledger;ledger=null;const m=new Copies(folkMesh(folk()[i],i,{helm:1}),2,5,2);m.key=k;m.far=320;m.stretch=()=>{if(m.n)m.range(0,m.n)};PROP['~h']=m;ledger=kl}
+
+// Everything the getting-in needs is built while you are still on the way, one piece at a time. Built at the last moment it
+// made the picture stop for a blink just when the passenger sat down.
+const PREP=[];let prepT=0;
+function prepBoard(i,id=me.id){PREP.length=0;const mine=()=>me.id===id&&!me.wreck;if(i<0)return;
+  if(D[id].bike)PREP.push(()=>helmetFor(i),()=>mine()&&needCar(pillion(i,id)));else PREP.push(()=>mine()&&partOf('_tub',tubMesh),()=>mine()&&partOf('_dcl',cardMesh(-1)),()=>mine()&&partOf('_dcr',cardMesh(1)),()=>seatFor(i))}
+function prepStep(dt){const i=trip?max(0,who(trip.name)):-1,k=i<0?'':MAP.id+i+me.id;if(prepStep.k!==k){prepStep.k=k;if(k)prepBoard(i)}if(PREP.length&&(prepT-=dt)<0){prepT=.30;PREP.shift()()}}
 
 // ---------- somebody beside you in the car, and you behind the wheel when the door is open ----------
 const seatPose=t=>{const p=[...PZ.sitIn],s=bubT>0&&trip?1:0;ACT.hy=(ACT.hy||0)+((s?.62:.10*sin(t*.31))-(ACT.hy||0))*.06;p[14]=ACT.hy;p[7]=clamp(-(me.w||0)*me.v*.006,-.10,.10);p[6]-=clamp((me.a||0)*.008,-.06,.06);if(s){p[9]+=.18+.16*sin(t*5.1);p[13]+=.25+.2*sin(t*4.3)}return p};
@@ -68,8 +76,8 @@ function seatFor(i){const k=MAP.id+i;if(!SEAT||SEAT.key!==k){const kl=ledger;led
 function poseSeat(P){const rd=mpRiding(),i=rd?MP.ride:sitter();if(i<0||me.car.bike||!CABIN.cur||CABIN.cur.bike){if(SEAT)SEAT.clear();return}const I=doorOf(me.id),S=seatFor(i),B=carBasis(P),sx=rd?1:-1,w=[0,1,2].map(i=>B.o[i]+B.Q[i]*I.ex*sx+B.U[i]*I.hip+B.F[i]*I.zs);{const p=seatPose(T0);if(rd){p[8]=p[9]=.74;p[12]=p[13]=.52;p[10]=p[11]=.02;p[14]=-.10;p[8]+=me.st*.16;p[9]-=me.st*.16}PU.set(p,0)}S.clear();S.push([w[0],w[1]-.90,w[2],me.psi,2,1,lampAt(...w),.5]);S.send()}
 
 // ---------- the camera while someone gets in or out ----------
-function boardView(dt){const A=ACT,want=holdStill()&&!(A.dir>0&&A.phase==='do'&&A.t>A.end-.12)?1:0;A.k=clamp(A.k+(want?dt/.55:-dt/.45));return A.k>0}
-function boardCam(P,q){const A=ACT;if(A.k<=0)return q;const B=A.B||flatB(),sd=A.sd,port=cv.clientHeight>cv.clientWidth,k=camIn()?1:smooth(0,1,A.k),f=port?1.28:1;let x,z,l;if(A.bike){const b=BK[me.id];x=sd*2.55*f;z=b.hip[2]-.335-2.35*f;l=[sd*.12,.88,b.hip[2]-.10]}else{const I=doorOf(me.id);x=sd*(I.xo+2.55*f);z=I.z0-2.35*f;l=[sd*.50,.80,I.zs+.12]}
+function boardView(dt){const A=ACT,want=holdStill()&&!(A.dir>0&&A.phase==='do'&&A.t>A.end-.12)?1:0;A.k=clamp(A.k+(want?dt/.60:-dt/.85));if(!A.on&&(camIn()||me.wreck||!free||A.bike!==!!me.car.bike))A.k=0;return A.k>0}
+function boardCam(P,q){const A=ACT;if(A.k<=0)return q;const B=A.on&&A.B||flatB(),sd=A.sd,port=cv.clientHeight>cv.clientWidth,k=camIn()?1:smooth(0,1,A.k),f=port?1.28:1;let x,z,l;if(A.bike){const b=BK[me.id];x=sd*2.55*f;z=b.hip[2]-.335-2.35*f;l=[sd*.12,.88,b.hip[2]-.10]}else{const I=doorOf(me.id);x=sd*(I.xo+2.55*f);z=I.z0-2.35*f;l=[sd*.50,.80,I.zs+.12]}
   const e=toW(B,[x+sd*.12*sin(A.cam*.3),1.50+.10*sin(A.cam*.23),z]),fr_=fr(me.s),d=(e[0]-fr_.x)*fr_.rx+(e[2]-fr_.z)*fr_.rz;if(abs(d)>8.7){const o=(abs(d)-8.7)*sign(d);e[0]-=fr_.rx*o;e[2]-=fr_.rz*o}e[1]=max(e[1],groundAt(e)+.9);const L=toW(B,l);
   return{e:q.e.map((v,i)=>lerp(v,e[i],k)),l:q.l.map((v,i)=>lerp(k>.02?q.e[i]+(v-q.e[i])*(6/max(1,hypot(...V3.sub(q.l,q.e)))):v,L[i],k)),fov:lerp(q.fov,port?.94:.67,k),roll:q.roll*(1-k)}}
 
