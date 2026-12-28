@@ -34,10 +34,10 @@ function spray(list,dt){ // which wheels throw what, this frame
 const hits=[];
 function runParts(dt){
   if(!R.pt)return;const a=R.pt[R.pi],b=R.pt[1-R.pi],u=use('sim');gl.uniform4fv(u.uE,EM.e);gl.uniform4fv(u.uF,EM.f);gl.uniform4f(u.uT,R.t%60,min(dt,.05),EM.n,0);gl.uniform2f(u.uSh,...(R.psh||[0,0]));R.psh=null;
-  gl.bindVertexArray(a.step);gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK,b.tf);gl.enable(gl.RASTERIZER_DISCARD);gl.beginTransformFeedback(gl.POINTS);gl.drawArrays(gl.POINTS,0,PN[tier]>R.pn?R.pn:PN[tier]);gl.endTransformFeedback();gl.disable(gl.RASTERIZER_DISCARD);gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK,null);gl.bindVertexArray(null);R.pi=1-R.pi;
+  gl.bindVertexArray(a.step);gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK,b.tf);gl.enable(gl.RASTERIZER_DISCARD);gl.beginTransformFeedback(gl.POINTS);gl.drawArrays(gl.POINTS,0,min(R.pn,Q.lite?700:PN[tier]));gl.endTransformFeedback();gl.disable(gl.RASTERIZER_DISCARD);gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK,null);gl.bindVertexArray(null);R.pi=1-R.pi;
 }
 function drawParts(V,fx){
-  runParts(fx.dt||1/60);const u=use('part');gl.uniform3fv(u.uVel,fx.rainV);gl.uniform3f(u.uR,V[0],V[4],V[8]);gl.uniform3f(u.uU,V[1],V[5],V[9]);gl.bindVertexArray(R.pt[R.pi].show);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,min(PN[tier],R.pn));gl.bindVertexArray(null);
+  runParts(fx.dt||1/60);const u=use('part');gl.uniform3fv(u.uVel,fx.rainV);gl.uniform3f(u.uR,V[0],V[4],V[8]);gl.uniform3f(u.uU,V[1],V[5],V[9]);gl.bindVertexArray(R.pt[R.pi].show);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,min(Q.lite?700:PN[tier],R.pn));gl.bindVertexArray(null);
 }
 // ---------- falling rain and snow ----------
 // box, how long the shutter is open, half width in metres, least width in pixels, strength, how many (by quality)
@@ -45,7 +45,7 @@ const FALL={rain:[[[7,5.5,7],.026,.0016,.62,.80,[260,420,620]],[[20,13,20],.030,
   snow:[[[7,5.5,7],.010,.0085,.9,.85,[140,240,360]],[[20,13,20],.012,.0125,.75,.90,[700,1200,2000]],[[54,26,54],.016,.021,.62,.85,[900,1700,3000]]]};
 function drawFall(fx){
   const k=TM.snow?'snow':'rain',u=use('rain'),v=TM.snow?[.9,-1.55,.5]:[1.4,-9.4,.8];gl.uniform3fv(u.uVel,fx.rainV);gl.bindVertexArray(R.empty);
-  FALL[k].forEach(([b,sh,r,px,st,n],i)=>{if(fx.cabin&&i===0&&!CABIN.cur.bike)return;gl.uniform4f(u.uBox,...b,sh);gl.uniform4f(u.uLk,r,px*max(1,R.h/420),st,TM.snow?1:0);gl.uniform4f(u.uFall,...v,i+1);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,n[tier])});
+  FALL[k].forEach(([b,sh,r,px,st,n],i)=>{if(fx.cabin&&i===0&&!CABIN.cur.bike)return;gl.uniform4f(u.uBox,...b,sh);gl.uniform4f(u.uLk,r,px*max(1,R.h/420),st,TM.snow?1:0);gl.uniform4f(u.uFall,...v,i+1);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,Q.lite?round(n[0]*.6):n[tier])});
   if(TM.rain){const u=use('crown'),s=me.s+(cam.dir<0?-11:cam.dir>0?11:0),f=fr(s),n=V3.norm(V3.cross([f.rx,f.b,f.rz],[f.tx,f.sl,f.tz])),q=n[1]<0?n.map(v=>-v):n;gl.uniform4f(u.uGn,...q,0);gl.uniform4f(u.uGp,f.x,f.y+.01,f.z,0);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,[180,360,700][tier])}
 }
 // ---------- lamps smeared down the wet road ----------

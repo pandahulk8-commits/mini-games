@@ -31,6 +31,7 @@ float shadow(vec3 P,vec3 N){
   float t=1./uX.x,h=t*.5;
   bool soft=uX.x>1000.;float wide=mix(2.4,1.,uSun.w);
   if(f>0.&&soft){c.z-=.0007;float s=softy(vec3(min(c.x*.5,.5-h),c.y,c.z),.26*wide,t*1.1,0.,.5-h);k*=1.-f*uSun.w*(1.-s);}
+  else if(f>0.&&uX.x<600.){c.z-=.0012;c.x=min(c.x*.5,.5-h);k*=1.-f*uSun.w*(1.-texture(uShad,c));}
   else if(f>0.){c.z-=.0007;c.x=min(c.x*.5,.5-h);float s=0.;s+=texture(uShad,c+vec3(-h,-t*.4,0.));s+=texture(uShad,c+vec3(h*.4,-t,0.));s+=texture(uShad,c+vec3(h,t*.4,0.));s+=texture(uShad,c+vec3(-h*.4,t,0.));k*=1.-f*uSun.w*(1.-s*.25);}
   #ifndef CABIN
   vec4 n=uSVN*vec4(P+N*.022,1.);if(max(abs(n.x),abs(n.y))<.985){vec3 d=n.xyz*.5+.5;d.z-=.0006;d.x=d.x*.5+.5;if(soft)return k*(1.-uSun.w*(1.-softy(d,.30*wide,t*1.1,.5+h,1.)));float s=texture(uShad,d);s+=texture(uShad,d+vec3(-h,-t*.4,0.));s+=texture(uShad,d+vec3(h*.4,-t,0.));s+=texture(uShad,d+vec3(h,t*.4,0.));s+=texture(uShad,d+vec3(-h*.4,t,0.));k*=1.-uSun.w*(1.-s*.2);}
@@ -197,7 +198,7 @@ void main(){
   int f=int(vM.w+.5);vec3 N=normalize(vN),v=uCam.xyz-vW;float l=length(v);vec3 V=v/l,al=vC.rgb,em=vec3(0.);float ro=vM.y/255.,me=vM.z/255.,ao=vC.a;if(dot(N,V)<0.)N=-N;
   vec2 dU=dFdx(vU),dV=dFdy(vU);vec3 dX=dFdx(vW),dY=dFdy(vW);
   if(f==0||f==4){if(vM.x>.5){vec3 u=vec3(vU,vM.x);
-      if(l<15.&&(vM.x<6.5||vM.x>9.5&&vM.x<11.5||vM.x==16.||vM.x==17.)){vec3 a=cross(dY,N),b=cross(N,dX),Tg=a*dU.x+b*dV.x,Bg=a*dU.y+b*dV.y;float q=inversesqrt(max(max(dot(Tg,Tg),dot(Bg,Bg)),1e-12));vec3 vt=vec3(dot(V,Tg)*q,dot(V,Bg)*q,max(dot(V,N),.18));vec2 st=-vt.xy/vt.z*.030*smoothstep(15.,6.,l)/8.;float z=1.;for(int k=0;k<8;k++){float hh=textureGrad(uAlb,u,dU,dV).a;if(hh>=z)break;z-=.125;u.xy+=st;}}
+      if(l<15.&&uX.x>600.&&(vM.x<6.5||vM.x>9.5&&vM.x<11.5||vM.x==16.||vM.x==17.)){vec3 a=cross(dY,N),b=cross(N,dX),Tg=a*dU.x+b*dV.x,Bg=a*dU.y+b*dV.y;float q=inversesqrt(max(max(dot(Tg,Tg),dot(Bg,Bg)),1e-12));vec3 vt=vec3(dot(V,Tg)*q,dot(V,Bg)*q,max(dot(V,N),.18));vec2 st=-vt.xy/vt.z*.030*smoothstep(15.,6.,l)/8.;float z=1.;for(int k=0;k<8;k++){float hh=textureGrad(uAlb,u,dU,dV).a;if(hh>=z)break;z-=.125;u.xy+=st;}}
       vec4 t=textureGrad(uAlb,u,dU,dV),n=textureGrad(uNrm,u,dU,dV);al*=t.rgb*t.rgb;ro=min(ro+.1,n.z);ao*=mix(1.,n.w,.85);vec2 h=(n.xy*2.-1.)*smoothstep(130.,30.,l);if(l<130.)N=bumpy(N,vW,vU,h);
       al*=.72+.56*texture(uNoise,vec2(vW.x+vW.z+uWr.x+uWr.y,vW.y*.7)*.043).b;}}
   else if(f==1||f==6||f==7||f==10){vec4 t=texture(uArt,vU);al*=t.rgb*t.rgb*.82;if(f==6)em=al*(.22+uLampC.a*.62);if(f==10)em=al*uLampC.a*.75;}
@@ -332,8 +333,8 @@ void main(){
   vec3 R=reflect(-V,N);R.y=abs(R.y)+.01;R=normalize(R);vec3 E=env(R,mix(3.6,.8,wet))*open;
   float side=dot(normalize(R.xz),vR.zw);E=mix(E,uFogA.rgb*.12+vec3(.02,.024,.012)*uSkyA.w,smoothstep(.10,.6,side)*smoothstep(.55,.1,R.y)*.8);
   vec4 p=uRVP*vec4(vW,1.);vec2 uv=p.xy/p.w*.5+.5+N.xz*vec2(.10,.16)*(1.-wet*.6);float rr=max(rain,tun*.85);float sm=(1.-wet)*mix(.035,.060,rr)+.004+.010*rr;
-  vec4 M=textureLod(uWet,uv,mix(3.2,.0,wet))*.4+textureLod(uWet,uv+vec2(0.,sm),mix(3.6,.6,wet))*.35+textureLod(uWet,uv-vec2(0.,sm*1.4),mix(3.8,1.,wet))*.25;
-  if(rr>.05){vec4 X=vec4(0.);float ws=0.;for(int k=1;k<5;k++){float f=float(k);vec4 m=textureLod(uWet,uv+vec2((n1.a-.5)*.012*f,sm*(1.2+f*f*.42)),2.2+f*.35+tun*.9);float w=(1.+dot(dec(m.rgb),vec3(.5)))/f;X+=m*w;ws+=w;}M=mix(M,max(M,X/ws),rr*.75);}
+  vec4 M=vec4(0.);if(uMisc.z>0.)M=textureLod(uWet,uv,mix(3.2,.0,wet))*.4+textureLod(uWet,uv+vec2(0.,sm),mix(3.6,.6,wet))*.35+textureLod(uWet,uv-vec2(0.,sm*1.4),mix(3.8,1.,wet))*.25;
+  if(rr>.05&&uMisc.z>0.){vec4 X=vec4(0.);float ws=0.;for(int k=1;k<5;k++){float f=float(k);vec4 m=textureLod(uWet,uv+vec2((n1.a-.5)*.012*f,sm*(1.2+f*f*.42)),2.2+f*.35+tun*.9);float w=(1.+dot(dec(m.rgb),vec3(.5)))/f;X+=m*w;ws+=w;}M=mix(M,max(M,X/ws),rr*.75);}
   float ok=smoothstep(130.,60.,l)*step(0.,uv.y)*uMisc.z;E=mix(E,dec(M.rgb)/max(M.a,.02),clamp(M.a,0.,1.)*ok);
   c+=E*F*mix(.10+mix(.45,.95,rr)*damp,1.05,wet);if(snw>0.)c+=(vec3(.05,.10,.17)*(uSunC.rgb*(.10+.18*clamp(.55-nl,0.,1.))*mix(.5,1.,sh)+uSkyA.rgb*.05*uSkyA.w)+vec3(.16,.13,.09)*uLampC.rgb*vL*.10)*snw;
   if(uBayC.w!=0.){float bs=mod(s-uBay.x+uMisc.y*.5,uMisc.y)-uMisc.y*.5,e=max(abs(bs)-uBay.y,abs(d-uBay.z)-uBay.w),aa=fw*1.5,rim=(1.-smoothstep(.15,.15+aa,abs(e+.12)))*step(e,.3),pul=.75+.25*sin(uCam.w*4.);
